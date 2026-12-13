@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Consignment Clerk · Build It With AI</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="3" width="24" height="26" rx="3" fill="%23f7f1ea" stroke="%23b14a66" stroke-width="2"/><path d="M16 3 l-2 4 3 4 -3 4 3 4 -3 4 2 5" fill="none" stroke="%23b14a66" stroke-width="2" stroke-dasharray="2 2"/><rect x="7" y="7" width="6" height="2.6" rx="1.3" fill="%233c4454"/><rect x="19" y="7" width="6" height="2.6" rx="1.3" fill="%233c4454"/></svg>'>
+<meta name="description" content="Your consignors' statements recomputed from the register's own sales, held against the payout ledger: statements paid twice, paid at a flipped split, paid for empty months — and what your consignors are still owed. Free, offline, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build It With AI">
+<meta property="og:title" content="The Consignment Clerk — free consignor-payout audit">
+<meta property="og:description" content="Your consignors' statements vs the payout ledger. One split was typed backwards. Free, offline, no sign-up.">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/consignment-clerk/tool.html">
+<meta property="og:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Consignment Clerk — free consignor-payout audit">
+<meta name="twitter:description" content="Your consignors' statements vs the payout ledger. One split was typed backwards. Free, offline, no sign-up.">
+<meta name="twitter:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
+<style>
+:root{
+  --bg:#f7f1ea; --surface:#fffdf9; --surface-2:#f2eae1; --ink:#2d2630; --mute:#6f6471; --dim:#9a8e9b; --line:#e4d9cf;
+  --brand:#b14a66; --brand-ink:#fff; --slate:#3c4454;
+  --good:#2e7d57; --good-bg:#e8f3ec; --warn:#a2660e; --warn-bg:#f8efdd; --bad:#b3362e; --bad-bg:#f9e9e6; --info:#3c5a86; --info-bg:#e9eff7;
+  --r:14px; --shadow:0 1px 2px rgba(60,40,50,.06),0 10px 26px -14px rgba(60,40,50,.22);
+  --f:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --m:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+}
+:root[data-theme=dark]{--bg:#1a1216; --surface:#241920; --surface-2:#2d2029; --ink:#f3e9ec; --mute:#bda7b1; --dim:#8a7682; --line:#3b2b34;
+  --brand:#d98a9d; --brand-ink:#2a121a; --slate:#aab4c8;
+  --good:#6fcf9b; --good-bg:#15291e; --warn:#e2b45c; --warn-bg:#2e2411; --bad:#ef8d7e; --bad-bg:#331713; --info:#8fb3e8; --info-bg:#16202e;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.6)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1a1216; --surface:#241920; --surface-2:#2d2029; --ink:#f3e9ec; --mute:#bda7b1; --dim:#8a7682; --line:#3b2b34;
+  --brand:#d98a9d; --brand-ink:#2a121a; --slate:#aab4c8;
+  --good:#6fcf9b; --good-bg:#15291e; --warn:#e2b45c; --warn-bg:#2e2411; --bad:#ef8d7e; --bad-bg:#331713; --info:#8fb3e8; --info-bg:#16202e;
+  --shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1.2px);background-size:26px 26px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+@media(min-width:760px){.wrap{padding:0 28px}}
+.bar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:56px}
+.logo{width:28px;height:28px;flex:none}
+.bar b{font-weight:800;letter-spacing:-.01em;font-size:16px}
+.bar .sp{flex:1}
+.pill{font:600 12px var(--m);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.lnk{color:var(--mute);text-decoration:none;font-weight:700;font-size:14px}
+.lnk:hover{color:var(--ink)}
+.tbtn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--mute);border-radius:999px;padding:5px 11px;font:700 12px var(--f);cursor:pointer}
+@media(max-width:560px){.hide-s{display:none}}
+.allt-strip{display:none}
+@media (max-width:560px){.allt-strip{display:flex;align-items:center;gap:6px;position:relative;z-index:60;padding:10px max(16px,env(safe-area-inset-left,0px));font-size:14px;font-weight:600;line-height:1.2;color:inherit;text-decoration:none;border-bottom:1px solid color-mix(in srgb,currentColor 14%,transparent)}}
+@media print{.allt-strip{display:none!important}}
+.hero{padding:30px 0 14px}
+.eyebrow{font:700 12px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.04;letter-spacing:-.03em;margin:10px 0 10px;font-weight:850}
+.sub{color:var(--mute);font-size:17px;max-width:64ch;margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.grid3{display:grid;gap:14px;grid-template-columns:1fr;margin-top:18px}
+@media(min-width:860px){.grid3{grid-template-columns:1fr 1fr 1fr}}
+.drop{position:relative;padding:16px;border:1.5px dashed color-mix(in srgb,var(--slate) 40%,var(--line));border-radius:var(--r);background:var(--surface);cursor:pointer;min-height:138px;display:flex;flex-direction:column;gap:6px}
+.drop::before{content:"";position:absolute;top:10px;left:14px;width:10px;height:10px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--slate) 45%,var(--line))}
+.drop:hover,.drop.over{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 5%,var(--surface))}
+.drop.loaded{border-style:solid;border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.drop h3{margin:0 0 0 22px;font-size:15px}
+.drop .hint{color:var(--mute);font-size:13px}
+.drop .cols{font:12px var(--m);color:var(--dim)}
+.drop .state{margin-top:auto;font:600 13px var(--f);color:var(--good)}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 8px}
+.btn{appearance:none;border:0;border-radius:12px;padding:11px 18px;font:800 15px var(--f);cursor:pointer}
+.btn.primary{background:var(--brand);color:var(--brand-ink);box-shadow:0 6px 18px -8px var(--brand)}
+.btn.primary:hover{transform:translateY(-1px)}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.dials{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 0}
+.dial{display:flex;flex-direction:column;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:180px}
+.dial label{font:700 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.dial select{font:600 14px var(--f);color:var(--ink);background:transparent;border:0;outline:0;padding:0}
+.dial .why{font-size:11.5px;color:var(--dim)}
+.banner{display:flex;gap:14px;align-items:flex-start;border-radius:var(--r);padding:16px 18px;margin:22px 0 14px;border:1px solid}
+.banner .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:900}
+.banner h2{margin:0;font-size:19px;letter-spacing:-.01em}
+.banner p{margin:4px 0 0;color:var(--mute)}
+.banner.bad{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 35%,transparent)} .banner.bad .ic{background:var(--bad)} .banner.bad h2{color:var(--bad)}
+.banner.good{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 35%,transparent)} .banner.good .ic{background:var(--good)} .banner.good h2{color:var(--good)}
+.banner.warn{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,transparent)} .banner.warn .ic{background:var(--warn)} .banner.warn h2{color:var(--warn)}
+/* THE SPLIT SLIP — the signature object: a settlement slip torn down the middle */
+.slip{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:18px 0 6px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface)}
+.slip .half{padding:18px 18px 16px;min-height:150px}
+@media(min-width:621px){.slip .half.shop{padding-right:84px}.slip .half.theirs{padding-left:84px}}
+.slip .half.shop{background:color-mix(in srgb,var(--slate) 8%,var(--surface))}
+.slip .half.theirs{background:color-mix(in srgb,var(--brand) 7%,var(--surface))}
+.slip .half .t{font:700 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.slip .half .big{font-size:clamp(22px,3vw,30px);font-weight:850;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.slip .half .d{color:var(--mute);font-size:13px;margin-top:4px;max-width:36ch}
+.slip .tear{position:absolute;left:50%;top:0;bottom:0;width:0;border-left:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);transform:translateX(-1px)}
+.slip .pct{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-4deg);background:var(--surface);border:2px solid var(--brand);color:var(--brand);border-radius:10px;padding:6px 12px;font:800 14px var(--m);box-shadow:var(--shadow);white-space:nowrap}
+.slip .sticker{position:absolute;right:12px;top:10px;transform:rotate(6deg);background:var(--bad);color:#fff;border-radius:8px;padding:5px 10px;font:800 11px var(--m);letter-spacing:.06em;text-transform:uppercase;box-shadow:var(--shadow)}
+.slip .sticker.ok{background:var(--good)}
+@media(max-width:620px){.slip{grid-template-columns:1fr}.slip .tear{left:0;right:0;top:50%;bottom:auto;width:auto;height:0;border-left:0;border-top:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}.slip .pct{top:50%}}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}
+@media(min-width:860px){.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kpi{padding:16px 16px 14px}
+.kpi .k{font:700 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.kpi .v{font-size:28px;font-weight:850;letter-spacing:-.02em;margin-top:6px;font-variant-numeric:tabular-nums}
+.kpi .d{color:var(--mute);font-size:13px;margin-top:2px}
+.kpi.hot .v{color:var(--bad)}
+.kpi.rose .v{color:var(--brand)}
+.sec{margin:26px 0 10px;display:flex;align-items:baseline;gap:10px}
+.sec h2{margin:0;font-size:18px;letter-spacing:-.01em}
+.sec .n{font:600 12px var(--m);color:var(--dim)}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:700 11px var(--m);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px 14px;border-bottom:1px dashed var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--surface-2)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-family:var(--m);font-size:13.5px}
+td .why{color:var(--mute);font-size:13px;margin-top:2px}
+td code{font:12px var(--m);color:var(--dim)}
+.chip{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--m);letter-spacing:.04em;text-transform:uppercase;border-radius:6px;padding:3px 7px;white-space:nowrap}
+.chip.bad{background:var(--bad-bg);color:var(--bad)} .chip.warn{background:var(--warn-bg);color:var(--warn)} .chip.info{background:var(--info-bg);color:var(--info)} .chip.good{background:var(--good-bg);color:var(--good)} .chip.rose{background:color-mix(in srgb,var(--brand) 14%,transparent);color:var(--brand)}
+.list{margin:0;padding:0;list-style:none}
+.list li{padding:10px 14px;border-bottom:1px dashed var(--line);display:flex;gap:10px;font-size:14px;flex-wrap:wrap}
+.list li:last-child{border-bottom:0}
+.list code{font:12px var(--m);color:var(--dim);flex:none;min-width:84px}
+.audit{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.audit .chip{white-space:normal;line-height:1.45;text-align:left}
+.empty{padding:34px 18px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+footer{color:var(--dim);font-size:13px;padding:30px 0 50px}
+footer a{color:var(--mute)}
+.fict{display:none;font:700 11px var(--m);letter-spacing:.07em;text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:7px;padding:3px 9px;vertical-align:2px}
+.fade{animation:fade .3s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.bar,.actions,.dials,.drop,.grid3,.empty,footer .noprint{display:none!important}body{background:#fff}}
+</style>
+</head>
+<body>
+<a class="allt-strip" href="https://jonathangeorgegatz.github.io/tools/">&#8592; All free tools</a>
+<div class="bar"><div class="wrap">
+  <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="3" width="24" height="26" rx="4" fill="none" stroke="var(--brand)" stroke-width="2.4"/><path d="M16 3 l-2 4 3 4 -3 4 3 4 -3 4 2 5" fill="none" stroke="var(--brand)" stroke-width="2" stroke-dasharray="2.5 2.5"/></svg>
+  <b>The Consignment Clerk</b>
+  <span class="pill hide-s">runs offline · files stay on your computer</span>
+  <span class="sp"></span>
+  <a class="lnk hide-s" href="https://jonathangeorgegatz.github.io/tools/">More free tools</a>
+  <button class="tbtn" id="theme" aria-label="toggle dark mode">&#9681;</button>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="eyebrow">Build It With AI &#183; Episode 56 &#183; free tool</div>
+    <h1>Every price tag in your shop has two names on it.<br>This checks you kept your word on the second one.</h1>
+    <p class="sub">Three exports your consignment software already writes &#8212; the consignor list with each contract split, the register's sales, the payout ledger. Every monthly statement is recomputed from the sales at each consignor's own split and held against what actually went out: statements paid twice, paid at the wrong split, paid for empty months &#8212; and the money your consignors are still owed. <span class="fict" id="fict">fictional sample data</span></p>
+  </div>
+
+  <div class="grid3">
+    <div class="drop" id="drop_c"><input type="file" accept=".csv,text/csv" aria-label="consignor list CSV">
+      <h3>1 &#183; The consignor list</h3>
+      <div class="hint">Who sells through you, and the split their contract promises.</div>
+      <div class="cols">Consignor, Name, Split, Signed, Status</div>
+      <div class="state" id="st_c">drop the CSV here, or click</div></div>
+    <div class="drop" id="drop_s"><input type="file" accept=".csv,text/csv" aria-label="sales export CSV">
+      <h3>2 &#183; The sales export</h3>
+      <div class="hint">Every tag the register rang, sales and refunds.</div>
+      <div class="cols">Date, Sale, Tag, Item, Consignor, Price, Type</div>
+      <div class="state" id="st_s">drop the CSV here, or click</div></div>
+    <div class="drop" id="drop_p"><input type="file" accept=".csv,text/csv" aria-label="payout ledger CSV">
+      <h3>3 &#183; The payout ledger</h3>
+      <div class="hint">Every check or transfer that left, and the statement month it covered.</div>
+      <div class="cols">Payout, Date, Consignor, Period, Amount, Method</div>
+      <div class="state" id="st_p">drop the CSV here, or click</div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn ghost" id="sample">Try the sample shop</button>
+    <button class="btn primary" id="run">Check the statements</button>
+    <button class="btn ghost" id="dl">Download findings (CSV)</button>
+    <button class="btn ghost noprint" id="pr">Print / PDF</button>
+  </div>
+  <div class="dials">
+    <div class="dial"><label for="d_due">statement due</label>
+      <select id="d_due"><option value="15">15 days after month end</option><option value="30" selected>30 days after month end</option><option value="60">60 days after month end</option></select>
+      <span class="why">when an unpaid month counts as owed, not just waiting</span></div>
+    <div class="dial"><label for="d_slack">slack</label>
+      <select id="d_slack"><option value="0">$0 &#8212; to the cent</option><option value="100" selected>$1</option><option value="500">$5</option></select>
+      <span class="why">an overpayment at or under this is forgiven</span></div>
+    <div class="dial"><label for="d_floor">small-stuff floor</label>
+      <select id="d_floor"><option value="0">$0 &#8212; count everything</option><option value="500" selected>$5</option><option value="2500">$25</option></select>
+      <span class="why">leak findings under it are shelved, declared, not counted</span></div>
+  </div>
+
+  <div id="out" style="display:none">
+    <div class="banner" id="banner"><div class="ic" id="b_ic">!</div><div><h2 id="b_h">&#8212;</h2><p id="b_p"></p></div></div>
+
+    <div class="slip fade" id="slip">
+      <div class="half shop"><div class="t">the shop's half</div><div class="big" id="sl_shop">&#8212;</div><div class="d" id="sl_shop_d"></div></div>
+      <div class="half theirs"><div class="t">the consignor's half</div><div class="big" id="sl_their">&#8212;</div><div class="d" id="sl_their_d"></div></div>
+      <div class="tear"></div><div class="pct" id="sl_pct">&#8212;</div><div class="sticker" id="sl_stick">&#8212;</div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi card"><div class="k">Paid out &#183; audited</div><div class="v" id="k_paid">&#8212;</div><div class="d" id="k_paid_d"></div></div>
+      <div class="kpi card hot"><div class="k">Should not have gone out</div><div class="v" id="k_leak">&#8212;</div><div class="d" id="k_leak_d"></div></div>
+      <div class="kpi card rose"><div class="k">Owed to your consignors</div><div class="v" id="k_owed">&#8212;</div><div class="d" id="k_owed_d"></div></div>
+      <div class="kpi card"><div class="k">Not due yet</div><div class="v" id="k_wait">&#8212;</div><div class="d" id="k_wait_d"></div></div>
+    </div>
+
+    <div class="sec"><h2>Statements that leaked</h2><span class="n" id="n_find"></span></div>
+    <div class="card tablewrap"><table><thead><tr><th>Payout</th><th>Consignor</th><th>Month</th><th>Verdict</th><th class="num">Paid</th><th class="num">Statement</th><th class="num">Leak</th></tr></thead><tbody id="findT"></tbody></table></div>
+
+    <div class="sec"><h2>Owed to your consignors</h2><span class="n" id="n_shelf"></span></div>
+    <div class="card tablewrap"><table><thead><tr><th>Consignor</th><th>Month</th><th>What happened</th><th class="num">Owed</th></tr></thead><tbody id="shelfT"></tbody></table></div>
+
+    <div class="sec"><h2>Not due yet</h2><span class="n" id="n_wait"></span></div>
+    <div class="card tablewrap"><table><thead><tr><th>Consignor</th><th>Month</th><th class="num">Statement</th><th>Due</th></tr></thead><tbody id="waitT"></tbody></table></div>
+
+    <div class="sec"><h2>Parked &#8212; ask before you judge</h2><span class="n" id="n_park"></span></div>
+    <div class="card"><ul class="list" id="parkT"></ul></div>
+
+    <div class="sec"><h2>Rows this page refused</h2><span class="n" id="n_ref"></span></div>
+    <div class="card"><ul class="list" id="refT"></ul></div>
+
+    <div class="sec"><h2>Self-audit &#8212; run every time</h2></div>
+    <div class="card audit" id="audit"></div>
+  </div>
+
+  <div class="card empty" id="empty"><b>Nothing audited yet</b>Load your three exports, or try the sample shop.</div>
+
+  <footer>The Consignment Clerk &#183; built on <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a> &#183; one file, no internet, no account. It reads your files and changes nothing. The sample shop (Thimbleberry Consignment) and everyone in it are fictional. A finding is a line to check against the paper, not an accusation &#8212; and this page is arithmetic, not advice. <a href="https://jonathangeorgegatz.github.io/tools/">All free tools</a></footer>
+</div>
+
+<script>// The Consignment Clerk — final engine (Episode 56). All money in integer cents; splits in
+// hundredths of a percent; every division through halfUpDiv so two implementations cannot drift.
+// window.CLERK.audit(consignorsCsv, salesCsv, payoutsCsv, dials) -> report object (see SPEC.md).
+(function (root) {
+  "use strict";
+  const DEF = { due: 30, slack: 100, floor: 500 };
+  const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+  function splitCsv(text) {
+    const rows = [];
+    let row = [], cell = "", q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) {
+        if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += ch;
+      } else if (ch === '"') q = true;
+      else if (ch === ",") { row.push(cell); cell = ""; }
+      else if (ch === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if (ch !== "\r") cell += ch;
+    }
+    if (cell.length || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.length > 1 || (r[0] || "").trim() !== "");
+  }
+
+  const halfUpDiv = (a, b) => Math.floor((2 * a + b) / (2 * b));
+  const pctTenths = (part, base) => halfUpDiv(part * 1000, base);
+
+  function money(s) {
+    const m = /^\s*\$?\s*([0-9][0-9,]*)(?:\.([0-9]{1,2}))?\s*$/.exec(s || "");
+    if (!m) return null;
+    const frac = m[2] ? (m[2].length === 1 ? +m[2] * 10 : +m[2]) : 0;
+    return parseInt(m[1].replace(/,/g, ""), 10) * 100 + frac;
+  }
+  function splitH(s) {
+    const m = /^\s*([0-9]{1,2})(?:\.([0-9]{1,2}))?\s*%?\s*$/.exec(s || "");
+    if (!m) return null;
+    const frac = m[2] ? (m[2].length === 1 ? +m[2] * 10 : +m[2]) : 0;
+    const h = parseInt(m[1], 10) * 100 + frac;
+    return (h >= 1 && h <= 9999) ? h : null;
+  }
+  const mdays = (y, mo) => (mo === 2 && (y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))) ? 29 : MDAYS[mo - 1];
+  function validDate(s) {
+    const m = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(s || "");
+    if (!m) return null;
+    const y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > mdays(y, mo)) return null;
+    return m[1] + "-" + m[2] + "-" + m[3];
+  }
+  function validPeriod(s) {
+    const m = /^\s*(\d{4})-(\d{2})\s*$/.exec(s || "");
+    if (!m) return null;
+    const mo = +m[2];
+    if (mo < 1 || mo > 12) return null;
+    return m[1] + "-" + m[2];
+  }
+  function addDays(iso, n) {
+    let y = +iso.slice(0, 4), mo = +iso.slice(5, 7), d = +iso.slice(8, 10) + n;
+    while (d > mdays(y, mo)) { d -= mdays(y, mo); mo++; if (mo > 12) { mo = 1; y++; } }
+    const p = x => String(x).padStart(2, "0");
+    return y + "-" + p(mo) + "-" + p(d);
+  }
+  function fmtMoney(c) {
+    const neg = c < 0; c = Math.abs(c);
+    return (neg ? "-$" : "$") + Math.floor(c / 100).toLocaleString("en-US") + "." + String(c % 100).padStart(2, "0");
+  }
+  const fmtSplit = h => Math.floor(h / 100) + "." + String(h % 100).padStart(2, "0");
+
+  function audit(consignorsCsv, salesCsv, payoutsCsv, dials) {
+    const S = Object.assign({}, DEF, dials || {});
+    const refusals = [];
+    const refuse = (o, file, line, id, reason) => refusals.push({ file, line, id, reason, _o: o });
+
+    // ---- consignors ----
+    const cr = splitCsv(consignorsCsv);
+    if (!cr.length) throw new Error("Paste all three files (or try the sample shop).");
+    const chd = cr[0].map(s => s.trim().toLowerCase());
+    const ci = {}; for (const n of ["consignor", "name", "split", "signed", "status"]) {
+      ci[n] = chd.indexOf(n);
+      if (ci[n] === -1) throw new Error("The consignor list is missing a “" + n + "” column.");
+    }
+    const crows = [];
+    const byKey = new Map();
+    for (let r = 1; r < cr.length; r++) {
+      const row = cr[r];
+      const g = n => (row[ci[n]] || "").trim();
+      crows.push([r + 1, g("consignor"), g("name"), g("split"), g("signed"), g("status")]);
+      const k = g("consignor").toLowerCase();
+      if (k) byKey.set(k, (byKey.get(k) || 0) + 1);
+    }
+    const consignors = new Map();
+    let refusedConsignors = 0;
+    for (const [ln, cid, name, split, signed, status] of crows) {
+      if (!cid) { refuse(0, "consignors.csv", ln, "(blank)", "no consignor id"); refusedConsignors++; continue; }
+      if (byKey.get(cid.toLowerCase()) > 1) { refuse(0, "consignors.csv", ln, cid, "duplicate consignor id — all copies refused"); refusedConsignors++; continue; }
+      const sh = splitH(split);
+      if (sh === null) { refuse(0, "consignors.csv", ln, cid, "split unreadable: “" + split + "”"); refusedConsignors++; continue; }
+      if (signed && validDate(signed) === null) { refuse(0, "consignors.csv", ln, cid, "signed date unreadable: “" + signed + "”"); refusedConsignors++; continue; }
+      const st = status.toLowerCase();
+      if (st !== "active" && st !== "closed") { refuse(0, "consignors.csv", ln, cid, "status unreadable: “" + status + "”"); refusedConsignors++; continue; }
+      consignors.set(cid.toLowerCase(), { consignor: cid, name, splitH: sh, status: st });
+    }
+
+    // ---- sales ----
+    const sr = splitCsv(salesCsv);
+    if (!sr.length) throw new Error("Paste all three files (or try the sample shop).");
+    const shd = sr[0].map(s => s.trim().toLowerCase());
+    const si = {}; for (const n of ["date", "sale", "tag", "item", "consignor", "price", "type"]) {
+      si[n] = shd.indexOf(n);
+      if (si[n] === -1) throw new Error("The sales export is missing a “" + n + "” column.");
+    }
+    const rawSales = [];
+    const sidCount = new Map();
+    for (let r = 1; r < sr.length; r++) {
+      const row = sr[r];
+      const g = n => (row[si[n]] || "").trim();
+      rawSales.push([r + 1, g("date"), g("sale"), g("consignor"), g("price"), g("type")]);
+      const k = g("sale").toLowerCase();
+      if (k) sidCount.set(k, (sidCount.get(k) || 0) + 1);
+    }
+    const keptSales = [];
+    const parkedSales = [];
+    const heldSales = new Map();
+    let refusedSales = 0;
+    for (const [ln, date, sid, cid, price, typ] of rawSales) {
+      if (!sid) { refuse(1, "sales.csv", ln, "(blank)", "no sale id"); refusedSales++; continue; }
+      const d = validDate(date);
+      if (d === null) { refuse(1, "sales.csv", ln, sid, "date unreadable: “" + date + "”"); refusedSales++; continue; }
+      const c = money(price);
+      if (c === null || c <= 0) { refuse(1, "sales.csv", ln, sid, "price unreadable: “" + price + "”"); refusedSales++; continue; }
+      const t = typ.toLowerCase();
+      if (t !== "sale" && t !== "refund") { refuse(1, "sales.csv", ln, sid, "type unreadable: “" + typ + "”"); refusedSales++; continue; }
+      if (sidCount.get(sid.toLowerCase()) > 1) {
+        const h = heldSales.get(sid) || { copies: 0, amount: 0 };
+        h.copies++; h.amount += c; heldSales.set(sid, h);
+        continue;
+      }
+      if (!consignors.has(cid.toLowerCase())) {
+        parkedSales.push({ file: "sales.csv", id: sid, consignor: cid, amount: c, reason: "sold for a consignor who isn't on the list" });
+        continue;
+      }
+      keptSales.push({ date: d, sale: sid, cid: cid.toLowerCase(), price: c, type: t });
+    }
+
+    // ---- payouts ----
+    const pr = splitCsv(payoutsCsv);
+    if (!pr.length) throw new Error("Paste all three files (or try the sample shop).");
+    const phd = pr[0].map(s => s.trim().toLowerCase());
+    const pi = {}; for (const n of ["payout", "date", "consignor", "period", "amount", "method"]) {
+      pi[n] = phd.indexOf(n);
+      if (pi[n] === -1) throw new Error("The payout ledger is missing a “" + n + "” column.");
+    }
+    const rawPay = [];
+    const pidCount = new Map();
+    for (let r = 1; r < pr.length; r++) {
+      const row = pr[r];
+      const g = n => (row[pi[n]] || "").trim();
+      rawPay.push([r + 1, g("payout"), g("date"), g("consignor"), g("period"), g("amount")]);
+      const k = g("payout").toLowerCase();
+      if (k) pidCount.set(k, (pidCount.get(k) || 0) + 1);
+    }
+    const pre = [];
+    const heldPay = new Map();
+    const parkedPay = [];
+    let refusedPay = 0;
+    for (const [ln, pid, date, cid, period, amount] of rawPay) {
+      if (!pid) { refuse(2, "payouts.csv", ln, "(blank)", "no payout id"); refusedPay++; continue; }
+      const d = validDate(date);
+      if (d === null) { refuse(2, "payouts.csv", ln, pid, "date unreadable: “" + date + "”"); refusedPay++; continue; }
+      const p = validPeriod(period);
+      if (p === null) { refuse(2, "payouts.csv", ln, pid, "statement period unreadable: “" + period + "”"); refusedPay++; continue; }
+      const a = money(amount);
+      if (a === null || a <= 0) { refuse(2, "payouts.csv", ln, pid, "amount unreadable: “" + amount + "”"); refusedPay++; continue; }
+      pre.push({ ln, pid, date: d, cid, period: p, amount: a });
+    }
+    let asOf = "";
+    for (const s of keptSales) if (s.date > asOf) asOf = s.date;
+    for (const p of pre) if (pidCount.get(p.pid.toLowerCase()) === 1 && p.date > asOf) asOf = p.date;
+    const asOfMonth = asOf ? asOf.slice(0, 7) : "";
+
+    const keptPay = [];
+    for (const p of pre) {
+      if (pidCount.get(p.pid.toLowerCase()) > 1) {
+        const h = heldPay.get(p.pid) || { copies: 0, amount: 0 };
+        h.copies++; h.amount += p.amount; heldPay.set(p.pid, h);
+        continue;
+      }
+      if (asOfMonth && p.period > asOfMonth) { refuse(2, "payouts.csv", p.ln, p.pid, "statement period in the future"); refusedPay++; continue; }
+      if (!consignors.has(p.cid.toLowerCase())) {
+        parkedPay.push({ file: "payouts.csv", id: p.pid, consignor: p.cid, amount: p.amount, reason: "paid to a consignor who isn't on the list" });
+        continue;
+      }
+      keptPay.push(p);
+    }
+
+    // ---- statements ----
+    const earnedRaw = new Map();   // "ck|m" -> cents
+    const gross = new Map();
+    const hadRows = new Set();
+    for (const s of keptSales) {
+      const m = s.date.slice(0, 7);
+      const c = consignors.get(s.cid);
+      const sgn = s.type === "sale" ? 1 : -1;
+      const k = s.cid + "|" + m;
+      earnedRaw.set(k, (earnedRaw.get(k) || 0) + sgn * halfUpDiv(s.price * c.splitH, 10000));
+      gross.set(k, (gross.get(k) || 0) + sgn * s.price);
+      hadRows.add(k);
+    }
+    const monthSet = new Set();
+    for (const k of earnedRaw.keys()) monthSet.add(k.split("|")[1]);
+    for (const p of keptPay) monthSet.add(p.period);
+    const monthsAll = [...monthSet].sort();
+    const hasPaySet = new Set(keptPay.map(p => p.cid.toLowerCase() + "|" + p.period));
+    const expected = new Map();
+    const carryIn = new Map();
+    for (const ck of consignors.keys()) {
+      let carry = 0;
+      for (const m of monthsAll) {
+        if (asOfMonth && m > asOfMonth) break;
+        const k = ck + "|" + m;
+        const raw = earnedRaw.has(k) ? earnedRaw.get(k) : null;
+        if (raw === null && carry === 0 && !hasPaySet.has(k)) continue;
+        const net = (raw || 0) + carry;
+        carryIn.set(k, carry);
+        expected.set(k, Math.max(0, net));
+        carry = Math.min(0, net);
+      }
+    }
+
+    // ---- verdict ladder ----
+    keptPay.sort((a, b) => a.period < b.period ? -1 : a.period > b.period ? 1 :
+      a.date < b.date ? -1 : a.date > b.date ? 1 : a.pid < b.pid ? -1 : a.pid > b.pid ? 1 : 0);
+    const first = new Map();
+    for (const p of keptPay) {
+      const k = p.cid.toLowerCase() + "|" + p.period;
+      if (!first.has(k)) first.set(k, p);
+    }
+    const findings = [];
+    const shelf = [];
+    const applied = new Map();
+    const shortfalls = new Map();
+    const N = { clean: 0, cleanForgiven: 0, paidTwice: 0, emptyMonth: 0, over: 0, short: 0,
+      neverPaid: 0, waiting: 0, smallStuff: 0 };
+    let audited = 0;
+    for (const p of keptPay) {
+      const ck = p.cid.toLowerCase();
+      const c = consignors.get(ck);
+      const k = ck + "|" + p.period;
+      audited += p.amount;
+      const f = first.get(k);
+      if (f !== p) {
+        findings.push({ payout: p.pid, consignor: c.consignor, name: c.name, period: p.period,
+          verdict: "PAID TWICE", paid: p.amount, expected: expected.get(k) || 0, leak: p.amount,
+          evidence: "the " + p.period + " statement was already paid by " + f.pid + " on " + f.date });
+        N.paidTwice++;
+        continue;
+      }
+      const exp = expected.get(k) || 0;
+      const cin = carryIn.get(k) || 0;
+      if (exp === 0) {
+        const ev = hadRows.has(k) ? "refunds ate this month's sales" : "no net sales in " + p.period;
+        findings.push({ payout: p.pid, consignor: c.consignor, name: c.name, period: p.period,
+          verdict: "EMPTY MONTH", paid: p.amount, expected: 0, leak: p.amount, evidence: ev });
+        N.emptyMonth++;
+        continue;
+      }
+      applied.set(ck, (applied.get(ck) || 0) + Math.min(p.amount, exp));
+      if (p.amount > exp) {
+        const excess = p.amount - exp;
+        if (excess <= S.slack) { N.clean++; N.cleanForgiven++; continue; }
+        const parts = [];
+        const g = gross.get(k) || 0;
+        if (g > 0) {
+          const flip = halfUpDiv(g * (10000 - c.splitH), 10000);
+          if (p.amount === flip && flip !== exp)
+            parts.push("matches the flipped split — " + fmtSplit(10000 - c.splitH) + "% paid out instead of " + fmtSplit(c.splitH) + "%");
+        }
+        if (cin < 0) parts.push("ignores a refund carry of " + fmtMoney(-cin) + " from the month before");
+        findings.push({ payout: p.pid, consignor: c.consignor, name: c.name, period: p.period,
+          verdict: "OVER THE STATEMENT", paid: p.amount, expected: exp, leak: excess, evidence: parts.join("; ") });
+        N.over++;
+      } else if (p.amount < exp) {
+        shortfalls.set(ck, (shortfalls.get(ck) || 0) + (exp - p.amount));
+        shelf.push({ consignor: c.consignor, name: c.name, period: p.period, kind: "SHORT",
+          amount: exp - p.amount, closed: c.status === "closed", payout: p.pid, evidence: "" });
+        N.short++;
+      } else N.clean++;
+    }
+    let smallTotal = 0;
+    for (const f of findings) {
+      f.small = f.leak < S.floor;
+      if (f.small) { smallTotal += f.leak; N.smallStuff++; }
+    }
+    const leak = findings.reduce((s, f) => s + (f.small ? 0 : f.leak), 0);
+
+    const waiting = [];
+    let neverTotal = 0, waitingTotal = 0;
+    const expKeys = [...expected.keys()].sort();
+    for (const k of expKeys) {
+      const exp = expected.get(k);
+      if (exp <= 0 || first.has(k)) continue;
+      const [ck, m] = k.split("|");
+      const c = consignors.get(ck);
+      const y = +m.slice(0, 4), mo = +m.slice(5, 7);
+      const monthEnd = m + "-" + String(mdays(y, mo)).padStart(2, "0");
+      const due = addDays(monthEnd, S.due);
+      if (due <= asOf) {
+        shelf.push({ consignor: c.consignor, name: c.name, period: m, kind: "NEVER PAID",
+          amount: exp, closed: c.status === "closed", payout: "", evidence: "" });
+        N.neverPaid++; neverTotal += exp;
+      } else {
+        waiting.push({ consignor: c.consignor, name: c.name, period: m, amount: exp, due });
+        N.waiting++; waitingTotal += exp;
+      }
+    }
+    const shortTotal = shelf.reduce((s, x) => s + (x.kind === "SHORT" ? x.amount : 0), 0);
+    const owed = shortTotal + neverTotal;
+
+    findings.sort((a, b) => b.leak - a.leak || (a.payout < b.payout ? -1 : a.payout > b.payout ? 1 : 0));
+    shelf.sort((a, b) => b.amount - a.amount || (a.consignor < b.consignor ? -1 : a.consignor > b.consignor ? 1 : 0)
+      || (a.period < b.period ? -1 : a.period > b.period ? 1 : 0));
+    waiting.sort((a, b) => (a.period < b.period ? -1 : a.period > b.period ? 1 : 0)
+      || (a.consignor < b.consignor ? -1 : a.consignor > b.consignor ? 1 : 0));
+    const parked = parkedSales.sort((a, b) => a.id < b.id ? -1 : 1)
+      .concat(parkedPay.sort((a, b) => a.id < b.id ? -1 : 1));
+    const held = [...heldSales.keys()].sort().map(id => ({ file: "sales.csv", id, copies: heldSales.get(id).copies, amount: heldSales.get(id).amount }))
+      .concat([...heldPay.keys()].sort().map(id => ({ file: "payouts.csv", id, copies: heldPay.get(id).copies, amount: heldPay.get(id).amount })));
+    refusals.sort((a, b) => a._o - b._o || a.line - b.line);
+    for (const r of refusals) delete r._o;
+
+    const judged = N.clean + N.paidTwice + N.emptyMonth + N.over + N.short;
+    const heldPayRows = [...heldPay.values()].reduce((s, h) => s + h.copies, 0);
+    const heldSaleRows = [...heldSales.values()].reduce((s, h) => s + h.copies, 0);
+    const payoutRows = rawPay.length;
+    const rowsTie = payoutRows === judged + heldPayRows + parkedPay.length + refusedPay;
+    const leakReadd = (leak + smallTotal) === findings.reduce((s, f) => s + f.leak, 0);
+    let conserve = true;
+    for (const ck of consignors.keys()) {
+      let expSum = 0;
+      for (const k of expKeys) if (k.split("|")[0] === ck) expSum += expected.get(k);
+      const neverC = shelf.reduce((s, x) => s + (x.kind === "NEVER PAID" && x.consignor.toLowerCase() === ck ? x.amount : 0), 0);
+      const waitC = waiting.reduce((s, w) => s + (w.consignor.toLowerCase() === ck ? w.amount : 0), 0);
+      if (expSum !== (applied.get(ck) || 0) + (shortfalls.get(ck) || 0) + neverC + waitC) { conserve = false; break; }
+    }
+    const shareOk = (ref, total) => total === 0 || pctTenths(ref, total) <= 100;
+    const refOk = shareOk(refusedConsignors, crows.length) && shareOk(refusedSales, rawSales.length) && shareOk(refusedPay, payoutRows);
+    const trusted = rowsTie && leakReadd && conserve && refOk;
+    const leakTenths = audited ? pctTenths(leak, audited) : 0;
+    let level, banner;
+    if (!trusted) {
+      level = "withheld";
+      banner = "DO NOT TRUST THIS AUDIT";
+      if (!refOk) banner += " — too many rows refused. Fix the export and run it again.";
+      else if (!rowsTie) banner += " — the payout lines do not tie.";
+      else if (!leakReadd) banner += " — the leak does not re-add.";
+      else banner += " — the consignor ledgers do not conserve.";
+    } else if (leakTenths > 40) { level = "red"; banner = "DO NOT MAIL THESE STATEMENTS"; }
+    else if (leakTenths > 20) { level = "amber"; banner = "READ BEFORE YOU MAIL"; }
+    else { level = "green"; banner = "THE LEDGER HOLDS"; }
+
+    const per = [];
+    for (const ck of [...consignors.keys()].sort()) {
+      const c = consignors.get(ck);
+      let expSum = 0;
+      for (const k of expKeys) if (k.split("|")[0] === ck) expSum += expected.get(k);
+      const neverC = shelf.reduce((s, x) => s + (x.kind === "NEVER PAID" && x.consignor.toLowerCase() === ck ? x.amount : 0), 0);
+      const shortC = shortfalls.get(ck) || 0;
+      const waitC = waiting.reduce((s, w) => s + (w.consignor.toLowerCase() === ck ? w.amount : 0), 0);
+      per.push({ consignor: c.consignor, name: c.name, splitH: c.splitH, status: c.status,
+        earned: expSum, paid: applied.get(ck) || 0, owed: neverC + shortC, waiting: waitC });
+    }
+    const grossSales = keptSales.reduce((s, x) => s + (x.type === "sale" ? x.price : -x.price), 0);
+    let expectedTotal = 0;
+    for (const v of expected.values()) expectedTotal += v;
+
+    return {
+      dials: S, asOf,
+      counts: { consignorRows: crows.length, salesRows: rawSales.length, payoutRows,
+        keptConsignors: consignors.size, judged, clean: N.clean, cleanForgiven: N.cleanForgiven,
+        paidTwice: N.paidTwice, emptyMonth: N.emptyMonth, over: N.over, short: N.short,
+        neverPaid: N.neverPaid, waiting: N.waiting, smallStuff: N.smallStuff,
+        parkedPayouts: parkedPay.length, parkedSales: parkedSales.length,
+        heldPayouts: heldPayRows, heldSales: heldSaleRows,
+        refusedConsignors, refusedSales, refusedPayouts: refusedPay },
+      money: { audited, leak, leakTenths, owed, owedShort: shortTotal, owedNever: neverTotal,
+        waitingTotal, smallStuffTotal: smallTotal,
+        parkedPayoutTotal: parkedPay.reduce((s, p) => s + p.amount, 0),
+        parkedSalesTotal: parkedSales.reduce((s, p) => s + p.amount, 0),
+        grossSales, expectedTotal, paidTotal: audited },
+      findings, shelf, waiting, parked, held, refusals, perConsignor: per,
+      recon: { rowsTie, leakReadd, conservation: conserve, refusalShare: refOk, trusted, banner, level },
+    };
+  }
+
+  root.CLERK = { audit, _money: money, _splitH: splitH, _halfUpDiv: halfUpDiv,
+    _fmtMoney: fmtMoney, _validDate: validDate, _addDays: addDays };
+})(typeof window !== "undefined" ? window : (typeof module !== "undefined" ? module.exports : this));
+</script>
+<script>
+const SAMPLE_C = "Consignor,Name,Split,Signed,Status\nC-001,Odile Marchetti,50,2024-03-09,active\nC-002,Bram Teasdale,45,2024-07-22,active\nC-003,Sally Okonkwo,50,2025-01-15,active\nC-004,Ines Vasquez,50,2025-02-02,active\nC-005,Casper Hult,40,2025-04-18,active\nC-006,Ruthie Blackwood,55,2025-05-30,active\nC-007,Verity Lamb,40,2024-11-05,active\nC-008,Dmitri Vale,45,2025-06-11,active\nC-009,Tansy Mireles,45,2025-07-07,active\nC-010,Hollis Grimsby,50,2025-08-19,active\nC-011,Petra Lindegaard,40,2025-09-01,active\nC-012,Dorian Trevino,50,2025-10-26,active\nC-013,Winnie Castellane,47.5,2025-11-12,active\nC-014,Leopold Ashby,50,2026-01-04,active\nC-015,Mabel Nakagawa,45,2026-01-20,active\nC-016,Silas Thorne,40,2026-02-14,active\nC-017,Greta Villanueva,50,2026-02-27,active\nC-018,Omar Castell,55,2026-03-09,active\nC-019,Nadia Ferro,50,2024-05-21,closed\nC-020,Fern Delacroix,45,2026-04-16,active\nC-021,Barnaby Quill,50,2026-01-29,active\nC-022,Imogen Hartwell,40,2026-05-05,active\nC-023,Royston Pike,50,2026-06-23,active\nC-024,Tabitha Renn,40-60,2026-07-08,active\nC-025,Gideon Marsh,45,2026-08-30,paused\n";
+const SAMPLE_S = "Date,Sale,Tag,Item,Consignor,Price,Type\n2026-01-01,S-0052,T-0152,corduroy overshirt,C-003,12.90,sale\n2026-01-01,S-0122,T-0222,tapestry cushion,C-006,86.73,sale\n2026-01-02,S-0375,T-0475,marble bookends,C-019,161.34,sale\n2026-01-05,S-0293,T-0393,wool peacoat,C-014,174.05,sale\n2026-01-06,S-0140,T-0240,tapestry cushion,C-007,34.48,sale\n2026-01-07,S-0084,T-0184,brass table lamp,C-004,55.72,sale\n2026-01-07,S-0176,T-0276,corduroy overshirt,C-008,129.71,sale\n2026-01-07,S-0315,T-0415,hall mirror,C-015,16.19,sale\n2026-01-08,S-0002,T-0102,oak picture frame,C-001,26.60,sale\n2026-01-09,S-0291,T-0391,copper kettle,C-014,113.66,sale\n2026-01-09,S-0374,T-0474,marble bookends,C-019,108.29,sale\n2026-01-10,S-0027,T-0127,hall mirror,C-002,190.92,sale\n2026-01-11,S-0051,T-0151,brass table lamp,C-003,31.19,sale\n2026-01-13,S-0139,T-0239,quilted bedspread,C-007,113.44,sale\n2026-01-13,S-0408,T-0508,silk scarf,C-021,148.24,sale\n2026-01-14,S-0177,T-0277,rattan plant stand,C-008,133.68,sale\n2026-01-14,S-0212,T-0312,marble bookends,C-010,175.71,sale\n2026-01-14,S-0274,T-0374,cashmere cardigan,C-013,82.43,sale\n2026-01-14,S-0316,T-0416,velvet armchair,C-015,50.80,sale\n2026-01-15,S-0053,T-0153,marble bookends,C-003,141.17,sale\n2026-01-15,S-0252,T-0352,copper kettle,C-012,85.54,sale\n2026-01-16,S-0083,T-0183,pewter candlesticks,C-004,8.77,sale\n2026-01-16,S-0175,T-0275,tweed blazer,C-008,122.19,sale\n2026-01-17,S-0292,T-0392,wool peacoat,C-014,157.56,sale\n2026-01-18,S-0213,T-0313,milk glass pitcher,C-010,137.81,sale\n2026-01-19,S-0197,T-0297,cast-iron skillet,C-009,105.22,sale\n2026-01-20,S-0028,T-0128,tweed blazer,C-002,27.52,sale\n2026-01-23,S-0235,T-0335,quilted bedspread,C-011,45.16,sale\n2026-01-24,S-0407,T-0507,cast-iron skillet,C-021,21.35,sale\n2026-01-25,S-0101,T-0201,ceramic mixing bowl,C-005,107.35,sale\n2026-01-25,S-0102,T-0202,linen summer dress,C-005,18.26,sale\n2026-01-27,S-0001,T-0101,farmhouse stool,C-001,40.95,sale\n2026-01-27,S-0100,T-0200,enamel bread box,C-005,57.90,sale\n2026-01-27,S-0198,T-0298,wicker hamper,C-009,91.48,sale\n2026-02-01,S-0123,T-0223,tweed blazer,C-006,116.04,sale\n2026-02-01,S-0377,T-0477,leather satchel,C-019,77.66,sale\n2026-02-02,S-0350,T-0450,rattan plant stand,C-017,207.32,sale\n2026-02-03,S-0004,T-0104,linen summer dress,C-001,67.66,sale\n2026-02-03,S-0124,T-0224,record cabinet,C-006,187.74,sale\n2026-02-05,S-0055,T-0155,cashmere cardigan,C-003,44.49,sale\n2026-02-05,S-0105,T-0205,mid-century side chair,C-005,50.37,sale\n2026-02-05,S-0141,T-0241,pewter candlesticks,C-007,192.01,sale\n2026-02-06,S-0056,T-0156,pendant light,C-003,216.30,sale\n2026-02-07,S-0030,T-0130,quilted bedspread,C-002,17.16,sale\n2026-02-07,S-0054,T-0154,corduroy overshirt,C-003,120.46,sale\n2026-02-08,S-0104,T-0204,velvet armchair,C-005,59.31,sale\n2026-02-08,S-0143,T-0243,velvet armchair,C-007,84.65,sale\n2026-02-08,S-0236,T-0336,leather satchel,C-011,81.87,sale\n2026-02-09,S-0142,T-0242,wicker hamper,C-007,75.19,sale\n2026-02-09,S-0214,T-0314,corduroy overshirt,C-010,138.12,sale\n2026-02-09,S-0215,T-0315,quilted bedspread,C-010,27.17,sale\n2026-02-10,S-0003,T-0103,cast-iron skillet,C-001,18.98,sale\n2026-02-10,S-0103,T-0203,farmhouse stool,C-005,44.83,sale\n2026-02-10,S-0275,T-0375,pewter candlesticks,C-013,121.18,sale\n2026-02-12,S-0253,T-0353,farmhouse stool,C-012,102.86,sale\n2026-02-12,S-0276,T-0376,linen summer dress,C-013,10.41,sale\n2026-02-13,S-0029,T-0129,cast-iron skillet,C-002,55.89,sale\n2026-02-13,S-0317,T-0417,wicker hamper,C-015,36.54,sale\n2026-02-14,S-0254,T-0354,marble bookends,C-012,31.88,sale\n2026-02-15,S-0031,T-0131,cashmere cardigan,C-002,61.91,sale\n2026-02-15,S-0199,T-0299,silk scarf,C-009,77.39,sale\n2026-02-15,S-0294,T-0394,walnut bookshelf,C-014,104.67,sale\n2026-02-15,S-0332,T-0432,farmhouse stool,C-016,90.08,sale\n2026-02-15,S-0410,T-0510,oak picture frame,C-021,139.81,sale\n2026-02-16,S-0086,T-0186,walnut bookshelf,C-004,19.33,sale\n2026-02-16,S-0296,T-0396,cashmere cardigan,C-014,80.13,sale\n2026-02-17,S-0295,T-0395,record cabinet,C-014,117.61,sale\n2026-02-18,S-0333,T-0433,leather satchel,C-016,37.40,sale\n2026-02-18,S-0409,T-0509,denim chore jacket,C-021,52.26,sale\n2026-02-21,S-0255,T-0355,stoneware vase,C-012,58.18,sale\n2026-02-22,S-0057,T-0157,linen summer dress,C-003,41.88,sale\n2026-02-22,S-0085,T-0185,pendant light,C-004,59.54,sale\n2026-02-23,S-0376,T-0476,rattan plant stand,C-019,102.36,sale\n2026-02-24,S-0180,T-0280,tweed blazer,C-008,178.11,sale\n2026-02-24,S-0237,T-0337,wicker hamper,C-011,52.65,sale\n2026-02-26,S-0178,T-0278,tapestry cushion,C-008,44.17,sale\n2026-02-26,S-0179,T-0279,pewter candlesticks,C-008,46.85,sale\n2026-02-30,S-9001,T-9001,oak picture frame,C-003,42.00,sale\n2026-03-01,S-0108,T-0208,wicker hamper,C-005,58.78,sale\n2026-03-01,S-0351,T-0451,cast-iron skillet,C-017,50.52,sale\n2026-03-01,S-0380,T-0480,leather satchel,C-019,139.58,sale\n2026-03-02,S-0005,T-0105,wool peacoat,C-001,35.10,sale\n2026-03-02,S-0412,T-0512,denim chore jacket,C-021,107.75,sale\n2026-03-03,S-0006,T-0106,rattan plant stand,C-001,127.24,sale\n2026-03-03,S-0107,T-0207,wool peacoat,C-005,92.22,sale\n2026-03-04,S-0144,T-0244,stoneware vase,C-007,140.95,sale\n2026-03-04,S-0181,T-0281,pewter candlesticks,C-008,39.97,sale\n2026-03-09,S-0319,T-0419,record cabinet,C-015,48.70,sale\n2026-03-10,S-0106,T-0206,brass table lamp,C-005,57.98,sale\n2026-03-10,S-0201,T-0301,oak picture frame,C-009,51.44,sale\n2026-03-10,S-0238,T-0338,record cabinet,C-011,38.29,sale\n2026-03-11,S-0256,T-0356,tapestry cushion,C-012,99.55,sale\n2026-03-12,S-0061,T-0161,cast-iron skillet,C-003,211.73,sale\n2026-03-13,S-0217,T-0317,pewter candlesticks,C-010,22.89,sale\n2026-03-13,S-0257,T-0357,marble bookends,C-012,104.97,sale\n2026-03-13,S-0334,T-0434,cedar chest,C-016,119.04,sale\n2026-03-14,S-0318,T-0418,mid-century side chair,C-015,37.71,sale\n2026-03-16,S-0007,T-0107,record cabinet,C-001,54.02,sale\n2026-03-16,S-0379,T-0479,velvet armchair,C-019,69.62,sale\n2026-03-17,S-0059,T-0159,rattan plant stand,C-003,53.33,sale\n2026-03-17,S-0060,T-0160,velvet armchair,C-003,53.30,sale\n2026-03-17,S-0145,T-0245,marble bookends,C-007,82.18,sale\n2026-03-17,S-0216,T-0316,tweed blazer,C-010,46.82,sale\n2026-03-17,S-0362,T-0462,linen summer dress,C-018,120.15,sale\n2026-03-18,S-0200,T-0300,farmhouse stool,C-009,68.65,sale\n2026-03-18,S-0278,T-0378,ceramic mixing bowl,C-013,11.20,sale\n2026-03-19,S-0058,T-0158,denim chore jacket,C-003,42.67,sale\n2026-03-19,S-0087,T-0187,enamel bread box,C-004,55.28,sale\n2026-03-19,S-0277,T-0377,cashmere cardigan,C-013,29.66,sale\n2026-03-19,S-0299,T-0399,tapestry cushion,C-014,155.34,sale\n2026-03-20,S-0032,T-0132,hall mirror,C-002,96.51,sale\n2026-03-20,S-0298,T-0398,wicker hamper,C-014,131.48,sale\n2026-03-20,S-0335,T-0435,record cabinet,C-016,18.55,sale\n2026-03-20,S-0411,T-0511,linen summer dress,C-021,109.04,sale\n2026-03-20,S-0452,T-0316,tweed blazer,C-010,46.82,refund\n2026-03-22,S-0125,T-0225,rattan plant stand,C-006,17.11,sale\n2026-03-22,S-0378,T-0478,velvet armchair,C-019,52.01,sale\n2026-03-23,S-0147,T-0247,record cabinet,C-007,205.90,sale\n2026-03-23,S-0297,T-0397,linen summer dress,C-014,56.98,sale\n2026-03-24,S-0146,T-0246,leather satchel,C-007,35.01,sale\n2026-03-25,S-0088,T-0188,milk glass pitcher,C-004,15.52,sale\n2026-03-27,S-0239,T-0339,hall mirror,C-011,146.78,sale\n2026-04-01,S-0258,T-0358,farmhouse stool,C-012,47.82,sale\n2026-04-02,S-0034,T-0134,oak picture frame,C-002,38.79,sale\n2026-04-02,S-0062,T-0162,marble bookends,C-003,33.04,sale\n2026-04-02,S-0352,T-0452,stoneware vase,C-017,14.07,sale\n2026-04-02,S-0383,T-0483,pendant light,C-019,90.61,sale\n2026-04-02,S-0393,T-0493,corduroy overshirt,C-020,37.01,sale\n2026-04-03,S-0109,T-0209,silk scarf,C-005,36.85,sale\n2026-04-04,S-0240,T-0340,pendant light,C-011,88.58,sale\n2026-04-06,S-0336,T-0436,corduroy overshirt,C-016,70.79,sale\n2026-04-07,S-0033,T-0133,walnut bookshelf,C-002,75.99,sale\n2026-04-08,S-0353,T-0453,hall mirror,C-017,76.29,sale\n2026-04-09,S-0149,T-0249,tapestry cushion,C-007,157.35,sale\n2026-04-09,S-0446,T-0458,velvet armchair,C-009,140.00,sale\n2026-04-12,S-0126,T-0226,hall mirror,C-006,28.07,sale\n2026-04-13,S-0064,T-0164,velvet armchair,C-003,123.55,sale\n2026-04-13,S-0110,T-0210,denim chore jacket,C-005,188.24,sale\n2026-04-14,S-0320,T-0420,farmhouse stool,C-015,9.15,sale\n2026-04-16,S-0008,T-0108,wool peacoat,C-001,64.47,sale\n2026-04-16,S-0035,T-0135,quilted bedspread,C-002,35.48,sale\n2026-04-16,S-0414,T-0514,cedar chest,C-021,70.82,sale\n2026-04-17,S-0363,T-0463,copper kettle,C-018,106.67,sale\n2026-04-17,S-0447,T-0546,silk scarf,C-009,52.00,sale\n2026-04-19,S-0219,T-0319,farmhouse stool,C-010,100.15,sale\n2026-04-20,S-0337,T-0437,marble bookends,C-016,9.10,sale\n2026-04-21,S-0089,T-0189,linen summer dress,C-004,108.19,sale\n2026-04-21,S-0382,T-0482,denim chore jacket,C-019,54.75,sale\n2026-04-22,S-0279,T-0379,wool peacoat,C-013,156.01,sale\n2026-04-23,S-0394,T-0494,denim chore jacket,C-020,127.16,sale\n2026-04-25,S-0063,T-0163,cashmere cardigan,C-003,122.05,sale\n2026-04-26,S-0182,T-0282,walnut bookshelf,C-008,63.06,sale\n2026-04-26,S-0218,T-0318,pendant light,C-010,46.61,sale\n2026-04-26,S-0300,T-0400,pendant light,C-014,67.25,sale\n2026-04-27,S-0148,T-0248,tweed blazer,C-007,93.65,sale\n2026-04-27,S-0321,T-0421,quilted bedspread,C-015,21.67,sale\n2026-04-27,S-0381,T-0481,cashmere cardigan,C-019,11.66,sale\n2026-04-27,S-0413,T-0513,pewter candlesticks,C-021,213.89,sale\n2026-05-01,S-0151,T-0251,ceramic mixing bowl,C-007,145.95,sale\n2026-05-01,S-0423,T-0523,stoneware vase,C-022,54.40,sale\n2026-05-02,S-0448,T-0458,velvet armchair,C-009,140.00,refund\n2026-05-03,S-0241,T-0341,ceramic mixing bowl,C-011,37.24,sale\n2026-05-05,S-0220,T-0320,stoneware vase,C-010,83.73,sale\n2026-05-06,S-0153,T-0253,marble bookends,C-007,148.62,sale\n2026-05-07,S-0128,T-0228,wool peacoat,C-006,46.38,sale\n2026-05-07,S-0183,T-0283,oak picture frame,C-008,60.96,sale\n2026-05-07,S-0281,T-0381,linen summer dress,C-013,33.60,sale\n2026-05-08,S-0323,T-0423,leather satchel,C-015,54.54,sale\n2026-05-08,S-0338,T-0438,corduroy overshirt,C-016,30.49,sale\n2026-05-08,S-0396,T-0496,tapestry cushion,C-020,31.58,sale\n2026-05-10,S-0384,T-0484,cedar chest,C-019,31.39,sale\n2026-05-10,S-0385,T-0485,farmhouse stool,C-019,13.75,sale\n2026-05-10,S-0415,T-0515,hall mirror,C-021,100.22,sale\n2026-05-12,S-0068,T-0168,mid-century side chair,C-003,40.12,sale\n2026-05-12,S-0280,T-0380,rattan plant stand,C-013,24.12,sale\n2026-05-12,S-0354,T-0454,oak picture frame,C-017,128.93,sale\n2026-05-13,S-0065,T-0165,copper kettle,C-003,159.11,sale\n2026-05-13,S-0364,T-0464,record cabinet,C-018,110.56,sale\n2026-05-14,S-0111,T-0211,ceramic mixing bowl,C-005,183.24,sale\n2026-05-14,S-0127,T-0227,cashmere cardigan,C-006,8.04,sale\n2026-05-14,S-0221,T-0321,walnut bookshelf,C-010,12.11,sale\n2026-05-14,S-0322,T-0422,enamel bread box,C-015,78.60,sale\n2026-05-14,S-0449,T-0547,stoneware vase,C-009,60.00,sale\n2026-05-15,S-0150,T-0250,copper kettle,C-007,187.76,sale\n2026-05-15,S-0184,T-0284,leather satchel,C-008,22.48,sale\n2026-05-15,S-0424,T-0524,velvet armchair,C-022,114.39,sale\n2026-05-16,S-0010,T-0110,cedar chest,C-001,100.82,sale\n2026-05-16,S-0301,T-0401,tweed blazer,C-014,11.38,sale\n2026-05-17,S-0112,T-0212,enamel bread box,C-005,131.26,sale\n2026-05-18,S-0386,T-0486,copper kettle,C-019,82.60,sale\n2026-05-20,S-0011,T-0111,mid-century side chair,C-001,53.59,sale\n2026-05-20,S-0036,T-0136,record cabinet,C-002,207.41,sale\n2026-05-21,S-0090,T-0190,walnut bookshelf,C-004,50.65,sale\n2026-05-22,S-0395,T-0495,marble bookends,C-020,203.18,sale\n2026-05-26,S-0152,T-0252,tapestry cushion,C-007,217.00,sale\n2026-05-26,S-0259,T-0359,wicker hamper,C-012,169.39,sale\n2026-05-26,S-0416,T-0516,wool peacoat,C-021,129.14,sale\n2026-05-27,S-0009,T-0109,linen summer dress,C-001,48.21,sale\n2026-05-27,S-0066,T-0166,ceramic mixing bowl,C-003,91.97,sale\n2026-05-27,S-0067,T-0167,marble bookends,C-003,24.23,sale\n2026-05-27,S-0113,T-0213,cedar chest,C-005,50.72,sale\n2026-05-27,S-0185,T-0285,rattan plant stand,C-008,49.12,sale\n2026-06-01,S-0302,T-0402,enamel bread box,C-014,84.13,sale\n2026-06-03,S-0397,T-0497,record cabinet,C-020,10.90,sale\n2026-06-04,S-0091,T-0191,enamel bread box,C-004,66.66,sale\n2026-06-04,S-0155,T-0255,brass table lamp,C-007,155.52,sale\n2026-06-04,S-0223,T-0323,silk scarf,C-010,185.95,sale\n2026-06-05,S-0070,T-0170,marble bookends,C-003,64.00,sale\n2026-06-05,S-0186,T-0286,enamel bread box,C-008,168.96,sale\n2026-06-05,S-0242,T-0342,hall mirror,C-011,109.74,sale\n2026-06-06,S-0156,T-0256,farmhouse stool,C-007,218.47,sale\n2026-06-06,S-0417,T-0517,silk scarf,C-021,33.24,sale\n2026-06-06,S-0450,T-0548,walnut bookshelf,C-009,110.00,sale\n2026-06-07,S-0387,T-0487,walnut bookshelf,C-019,114.75,sale\n2026-06-09,S-0014,T-0114,farmhouse stool,C-001,86.49,sale\n2026-06-09,S-0224,T-0324,quilted bedspread,C-010,59.15,sale\n2026-06-09,S-0398,T-0498,walnut bookshelf,C-020,127.42,sale\n2026-06-11,S-0012,T-0112,leather satchel,C-001,49.07,sale\n2026-06-11,S-0037,T-0137,brass table lamp,C-002,64.62,sale\n2026-06-11,S-0365,T-0465,rattan plant stand,C-018,15.84,sale\n2026-06-11,S-9002,T-9002,cedar chest,C-010,two hundred,sale\n2026-06-13,S-0013,T-0113,rattan plant stand,C-001,84.34,sale\n2026-06-13,S-0038,T-0138,walnut bookshelf,C-002,58.04,sale\n2026-06-13,S-0388,T-0488,walnut bookshelf,C-019,31.60,sale\n2026-06-13,S-0425,T-0525,cedar chest,C-022,130.04,sale\n2026-06-14,S-0039,T-0139,tapestry cushion,C-002,37.00,sale\n2026-06-14,S-0130,T-0230,corduroy overshirt,C-006,42.60,sale\n2026-06-14,S-0426,T-0526,leather satchel,C-022,49.47,sale\n2026-06-15,S-0129,T-0229,hall mirror,C-006,77.30,sale\n2026-06-15,S-0154,T-0254,mid-century side chair,C-007,172.68,sale\n2026-06-15,S-0355,T-0455,stoneware vase,C-017,32.06,sale\n2026-06-16,S-0282,T-0382,cast-iron skillet,C-013,55.29,sale\n2026-06-17,S-0303,T-0403,corduroy overshirt,C-014,175.04,sale\n2026-06-17,S-0340,T-0440,enamel bread box,C-016,27.03,sale\n2026-06-20,S-0451,T-0549,tweed blazer,C-009,100.00,sale\n2026-06-22,S-0114,T-0214,farmhouse stool,C-005,18.48,sale\n2026-06-23,S-0261,T-0361,record cabinet,C-012,48.81,sale\n2026-06-23,S-0366,T-0466,walnut bookshelf,C-018,126.87,sale\n2026-06-23,S-0389,T-0489,denim chore jacket,C-019,119.61,sale\n2026-06-23,S-0435,T-0535,stoneware vase,C-023,33.26,sale\n2026-06-24,S-0069,T-0169,milk glass pitcher,C-003,98.29,sale\n2026-06-25,S-0222,T-0322,brass table lamp,C-010,112.68,sale\n2026-06-26,S-0260,T-0360,leather satchel,C-012,212.90,sale\n2026-06-26,S-0339,T-0439,mid-century side chair,C-016,48.16,sale\n2026-06-27,S-0324,T-0424,cast-iron skillet,C-015,113.67,sale\n2026-07-01,S-0131,T-0231,cast-iron skillet,C-006,9.87,sale\n2026-07-01,S-0264,T-0364,cast-iron skillet,C-012,143.62,sale\n2026-07-02,S-0187,T-0287,ceramic mixing bowl,C-008,118.88,sale\n2026-07-02,S-0206,T-0306,marble bookends,C-009,153.28,sale\n2026-07-02,S-0367,T-0467,tweed blazer,C-018,207.84,sale\n2026-07-03,S-0042,T-0142,linen summer dress,C-002,86.49,sale\n2026-07-03,S-0115,T-0215,farmhouse stool,C-005,43.51,sale\n2026-07-03,S-0158,T-0258,quilted bedspread,C-007,141.67,sale\n2026-07-03,S-0356,T-0456,quilted bedspread,C-017,38.90,sale\n2026-07-03,S-0357,T-0457,tapestry cushion,C-017,57.15,sale\n2026-07-03,S-0392,T-0492,brass table lamp,C-019,97.18,sale\n2026-07-03,S-0428,T-0528,marble bookends,C-022,22.18,sale\n2026-07-03,S-0444,T-0731,denim chore jacket,C-004,120.00,sale\n2026-07-05,S-0041,T-0141,walnut bookshelf,C-002,38.31,sale\n2026-07-05,S-0188,T-0288,milk glass pitcher,C-008,61.39,sale\n2026-07-05,S-0399,T-0499,cedar chest,C-020,115.44,sale\n2026-07-05,S-0436,T-0536,hall mirror,C-023,184.34,sale\n2026-07-07,S-0016,T-0116,oak picture frame,C-001,107.93,sale\n2026-07-07,S-0306,T-0406,hall mirror,C-014,50.13,sale\n2026-07-08,S-0283,T-0383,stoneware vase,C-013,113.04,sale\n2026-07-09,S-0391,T-0491,record cabinet,C-019,157.14,sale\n2026-07-12,S-0243,T-0343,wool peacoat,C-011,130.16,sale\n2026-07-13,S-0071,T-0171,denim chore jacket,C-003,116.87,sale\n2026-07-13,S-0157,T-0257,marble bookends,C-007,172.42,sale\n2026-07-13,S-0160,T-0260,milk glass pitcher,C-007,202.61,sale\n2026-07-13,S-0262,T-0362,silk scarf,C-012,181.27,sale\n2026-07-14,S-0189,T-0289,linen summer dress,C-008,71.28,sale\n2026-07-14,S-0325,T-0425,milk glass pitcher,C-015,96.43,sale\n2026-07-15,S-0304,T-0404,quilted bedspread,C-014,163.19,sale\n2026-07-15,S-0305,T-0405,farmhouse stool,C-014,41.97,sale\n2026-07-15,S-0341,T-0441,milk glass pitcher,C-016,39.10,sale\n2026-07-15,S-0427,T-0527,oak picture frame,C-022,107.61,sale\n2026-07-16,S-0390,T-0490,leather satchel,C-019,34.19,sale\n2026-07-17,S-0017,T-0117,marble bookends,C-001,13.26,sale\n2026-07-18,S-0072,T-0172,brass table lamp,C-003,181.22,sale\n2026-07-19,S-0040,T-0140,brass table lamp,C-002,64.11,sale\n2026-07-19,S-0400,T-0500,brass table lamp,C-020,105.91,sale\n2026-07-20,S-0263,T-0363,oak picture frame,C-012,106.83,sale\n2026-07-21,S-0445,T-0731,denim chore jacket,C-004,120.00,refund\n2026-07-24,S-0015,T-0115,tweed blazer,C-001,170.55,sale\n2026-07-24,S-0207,T-0307,quilted bedspread,C-009,87.28,sale\n2026-07-24,S-0225,T-0325,denim chore jacket,C-010,57.75,sale\n2026-07-25,S-0284,T-0384,hall mirror,C-013,33.98,sale\n2026-07-27,S-0159,T-0259,record cabinet,C-007,241.15,sale\n2026-07-27,S-0418,T-0518,silk scarf,C-021,38.58,sale\n2026-08-01,S-0095,T-0195,oak picture frame,C-004,18.38,sale\n2026-08-01,S-0117,T-0217,quilted bedspread,C-005,19.09,sale\n2026-08-01,S-0437,T-0537,wool peacoat,C-023,35.70,sale\n2026-08-02,S-0368,T-0468,marble bookends,C-018,19.64,sale\n2026-08-03,S-0094,T-0194,velvet armchair,C-004,79.24,sale\n2026-08-03,S-0161,T-0261,silk scarf,C-007,205.97,sale\n2026-08-04,S-0116,T-0216,velvet armchair,C-005,34.56,sale\n2026-08-04,S-0227,T-0327,pewter candlesticks,C-010,78.00,sale\n2026-08-04,S-0285,T-0385,velvet armchair,C-013,123.92,sale\n2026-08-06,S-0419,T-0519,stoneware vase,C-021,35.61,sale\n2026-08-07,S-0245,T-0345,pewter candlesticks,C-011,91.48,sale\n2026-08-08,S-0018,T-0118,oak picture frame,C-001,30.48,sale\n2026-08-08,S-0226,T-0326,brass table lamp,C-010,56.18,sale\n2026-08-08,S-0454,T-0550,cedar chest,C-012,210.00,sale\n2026-08-09,S-0342,T-0442,wicker hamper,C-016,132.19,sale\n2026-08-10,S-0132,T-0232,silk scarf,C-006,56.83,sale\n2026-08-11,S-0326,T-0426,stoneware vase,C-015,101.72,sale\n2026-08-12,S-0307,T-0407,enamel bread box,C-014,19.63,sale\n2026-08-13,S-0133,T-0233,enamel bread box,C-006,12.23,sale\n2026-08-13,S-0190,T-0290,wicker hamper,C-008,44.86,sale\n2026-08-13,S-0401,T-0501,farmhouse stool,C-020,86.90,sale\n2026-08-14,S-0074,T-0174,wicker hamper,C-003,38.68,sale\n2026-08-15,S-0043,T-0143,wicker hamper,C-002,101.18,sale\n2026-08-15,S-0429,T-0529,mid-century side chair,C-022,135.51,sale\n2026-08-15,S-0453,T-0407,enamel bread box,C-014,19.63,refund\n2026-08-15,S-0455,T-0551,tweed blazer,C-012,96.40,sale\n2026-08-15,S-0460,T-0556,pewter candlesticks,C-024,43.00,sale\n2026-08-16,S-0073,T-0173,mid-century side chair,C-003,21.59,sale\n2026-08-18,S-0075,T-0175,record cabinet,C-003,22.90,sale\n2026-08-18,S-0369,T-0469,ceramic mixing bowl,C-018,54.20,sale\n2026-08-19,S-0343,T-0443,velvet armchair,C-016,74.99,sale\n2026-08-21,S-0164,T-0264,enamel bread box,C-007,166.86,sale\n2026-08-21,S-0358,T-0458,hall mirror,C-017,14.48,sale\n2026-08-22,S-0208,T-0308,tapestry cushion,C-009,185.21,sale\n2026-08-22,S-0244,T-0344,hall mirror,C-011,43.94,sale\n2026-08-22,S-0456,T-0552,brass table lamp,C-012,68.00,sale\n2026-08-23,S-0191,T-0291,quilted bedspread,C-008,34.67,sale\n2026-08-23,S-0308,T-0408,corduroy overshirt,C-014,114.26,sale\n2026-08-25,S-0162,T-0262,walnut bookshelf,C-007,148.36,sale\n2026-08-25,S-0163,T-0263,cashmere cardigan,C-007,205.18,sale\n2026-08-27,S-0228,T-0328,denim chore jacket,C-010,11.08,sale\n2026-09-01,S-0230,T-0330,brass table lamp,C-010,36.05,sale\n2026-09-01,S-0359,T-0459,cedar chest,C-017,104.14,sale\n2026-09-02,S-0118,T-0218,corduroy overshirt,C-005,22.91,sale\n2026-09-02,S-0119,T-0219,wool peacoat,C-005,59.11,sale\n2026-09-02,S-0247,T-0347,cast-iron skillet,C-011,33.79,sale\n2026-09-02,S-0403,T-0503,corduroy overshirt,C-020,110.44,sale\n2026-09-03,S-0269,T-0369,silk scarf,C-012,110.70,sale\n2026-09-03,S-0402,T-0502,brass table lamp,C-020,113.63,sale\n2026-09-03,S-0461,T-0557,milk glass pitcher,C-024,14.00,sale\n2026-09-04,S-0165,T-0265,milk glass pitcher,C-007,252.99,sale\n2026-09-04,S-0229,T-0329,tapestry cushion,C-010,18.01,sale\n2026-09-04,S-0344,T-0444,pendant light,C-016,80.61,sale\n2026-09-04,S-0371,T-0471,cashmere cardigan,C-018,20.19,sale\n2026-09-06,S-0328,T-0428,mid-century side chair,C-015,25.28,sale\n2026-09-07,S-0209,T-0309,rattan plant stand,C-009,135.56,sale\n2026-09-07,S-0286,T-0386,velvet armchair,C-013,32.36,sale\n2026-09-07,S-0327,T-0427,walnut bookshelf,C-015,23.89,sale\n2026-09-07,S-0370,T-0470,walnut bookshelf,C-018,145.28,sale\n2026-09-08,S-0192,T-0292,rattan plant stand,C-008,36.12,sale\n2026-09-10,S-0134,T-0234,pewter candlesticks,C-006,197.41,sale\n2026-09-10,S-0135,T-0235,marble bookends,C-006,101.12,sale\n2026-09-11,S-0020,T-0120,brass table lamp,C-001,21.90,sale\n2026-09-11,S-0076,T-0176,walnut bookshelf,C-003,93.81,sale\n2026-09-11,S-0309,T-0409,mid-century side chair,C-014,11.88,sale\n2026-09-11,S-0457,T-0553,quilted bedspread,C-022,145.50,sale\n2026-09-12,S-0045,T-0145,record cabinet,C-002,109.01,sale\n2026-09-12,S-0046,T-0146,pendant light,C-002,57.74,sale\n2026-09-12,S-0097,T-0197,mid-century side chair,C-004,51.37,sale\n2026-09-12,S-0458,T-0554,hall mirror,C-031,64.00,sale\n2026-09-14,S-0096,T-0196,oak picture frame,C-004,23.99,sale\n2026-09-14,S-0268,T-0368,quilted bedspread,C-012,50.80,sale\n2026-09-14,S-0438,T-0538,wicker hamper,C-023,84.78,sale\n2026-09-15,S-0044,T-0144,corduroy overshirt,C-002,13.14,sale\n2026-09-15,S-0167,T-0267,mid-century side chair,C-007,178.44,sale\n2026-09-16,S-0420,T-0520,ceramic mixing bowl,C-021,114.92,sale\n2026-09-17,S-0267,T-0367,ceramic mixing bowl,C-012,79.53,sale\n2026-09-18,S-0019,T-0119,tweed blazer,C-001,10.67,sale\n2026-09-18,S-0166,T-0266,pewter candlesticks,C-007,205.05,sale\n2026-09-19,S-0345,T-0445,record cabinet,C-016,67.62,sale\n2026-09-19,S-9003,T-9003,silk scarf,C-013,36.00,exchange\n2026-09-20,S-0346,T-0446,denim chore jacket,C-016,213.37,sale\n2026-09-22,S-0077,T-0177,copper kettle,C-003,93.37,sale\n2026-09-23,S-0021,T-0121,denim chore jacket,C-001,25.68,sale\n2026-09-25,S-0310,T-0410,mid-century side chair,C-014,48.24,sale\n2026-09-27,S-0246,T-0346,tweed blazer,C-011,57.38,sale\n2026-10-01,S-0136,T-0236,corduroy overshirt,C-006,137.33,sale\n2026-10-02,S-0372,T-0472,pewter candlesticks,C-018,16.46,sale\n2026-10-02,S-0459,T-0555,wicker hamper,C-031,38.00,sale\n2026-10-03,S-0170,T-0270,enamel bread box,C-007,12.79,sale\n2026-10-04,S-0120,T-0220,pewter candlesticks,C-005,103.68,sale\n2026-10-05,S-0022,T-0122,cedar chest,C-001,145.40,sale\n2026-10-05,S-0312,T-0412,milk glass pitcher,C-014,37.45,sale\n2026-10-07,S-0801,T-0801,copper kettle,C-006,56.00,sale\n2026-10-07,S-0801,T-0801,copper kettle,C-006,56.00,sale\n2026-10-08,S-0193,T-0293,velvet armchair,C-008,57.31,sale\n2026-10-08,S-0360,T-0460,tapestry cushion,C-017,50.24,sale\n2026-10-11,S-0047,T-0147,velvet armchair,C-002,71.43,sale\n2026-10-11,S-0232,T-0332,farmhouse stool,C-010,38.79,sale\n2026-10-11,S-0311,T-0411,record cabinet,C-014,18.55,sale\n2026-10-12,S-0249,T-0349,walnut bookshelf,C-011,93.56,sale\n2026-10-13,S-0078,T-0178,walnut bookshelf,C-003,158.15,sale\n2026-10-13,S-0079,T-0179,farmhouse stool,C-003,14.70,sale\n2026-10-15,S-0421,T-0521,record cabinet,C-021,23.26,sale\n2026-10-15,S-0440,T-0540,ceramic mixing bowl,C-023,34.99,sale\n2026-10-16,S-0168,T-0268,wool peacoat,C-007,99.64,sale\n2026-10-16,S-0248,T-0348,quilted bedspread,C-011,102.69,sale\n2026-10-17,S-0098,T-0198,hall mirror,C-004,12.17,sale\n2026-10-17,S-0404,T-0504,cast-iron skillet,C-020,67.47,sale\n2026-10-18,S-0231,T-0331,quilted bedspread,C-010,73.39,sale\n2026-10-19,S-0405,T-0505,velvet armchair,C-020,106.14,sale\n2026-10-20,S-0270,T-0370,milk glass pitcher,C-012,148.09,sale\n2026-10-20,S-0288,T-0388,corduroy overshirt,C-013,171.99,sale\n2026-10-20,S-0330,T-0430,walnut bookshelf,C-015,18.05,sale\n2026-10-20,S-0439,T-0539,enamel bread box,C-023,93.72,sale\n2026-10-21,S-0194,T-0294,walnut bookshelf,C-008,51.69,sale\n2026-10-22,S-0271,T-0371,stoneware vase,C-012,214.94,sale\n2026-10-22,S-0313,T-0413,copper kettle,C-014,78.49,sale\n2026-10-22,S-0432,T-0532,cast-iron skillet,C-022,47.81,sale\n2026-10-23,S-0169,T-0269,pewter candlesticks,C-007,53.55,sale\n2026-10-23,S-0329,T-0429,cast-iron skillet,C-015,102.90,sale\n2026-10-23,S-0348,T-0448,silk scarf,C-016,55.07,sale\n2026-10-25,S-0023,T-0123,ceramic mixing bowl,C-001,24.12,sale\n2026-10-26,S-0287,T-0387,rattan plant stand,C-013,67.84,sale\n2026-10-26,S-0347,T-0447,pendant light,C-016,96.50,sale\n2026-10-26,S-0431,T-0531,cedar chest,C-022,43.36,sale\n2026-10-27,S-0210,T-0310,rattan plant stand,C-009,14.81,sale\n2026-11-01,S-0025,T-0125,leather satchel,C-001,58.10,sale\n2026-11-01,S-0080,T-0180,cast-iron skillet,C-003,14.34,sale\n2026-11-01,S-0121,T-0221,wool peacoat,C-005,192.36,sale\n2026-11-01,S-0195,T-0295,enamel bread box,C-008,31.37,sale\n2026-11-02,S-0251,T-0351,record cabinet,C-011,189.90,sale\n2026-11-02,S-0289,T-0389,corduroy overshirt,C-013,149.42,sale\n2026-11-03,S-0290,T-0390,marble bookends,C-013,130.88,sale\n2026-11-03,S-0422,T-0522,hall mirror,C-021,190.89,sale\n2026-11-04,S-0314,T-0414,marble bookends,C-014,21.49,sale\n2026-11-05,S-0049,T-0149,walnut bookshelf,C-002,44.73,sale\n2026-11-09,S-0273,T-0373,silk scarf,C-012,30.23,sale\n2026-11-10,S-0272,T-0372,tapestry cushion,C-012,54.22,sale\n2026-11-10,S-0361,T-0461,denim chore jacket,C-017,54.98,sale\n2026-11-11,S-0048,T-0148,wool peacoat,C-002,166.01,sale\n2026-11-11,S-0138,T-0238,wicker hamper,C-006,55.51,sale\n2026-11-12,S-0406,T-0506,stoneware vase,C-020,132.99,sale\n2026-11-13,S-0349,T-0449,oak picture frame,C-016,94.36,sale\n2026-11-15,S-0099,T-0199,leather satchel,C-004,124.62,sale\n2026-11-15,S-0442,T-0542,rattan plant stand,C-023,169.74,sale\n2026-11-16,S-0233,T-0333,mid-century side chair,C-010,219.53,sale\n2026-11-17,S-0250,T-0350,linen summer dress,C-011,198.26,sale\n2026-11-17,S-0433,T-0533,tweed blazer,C-022,29.31,sale\n2026-11-19,S-0174,T-0274,enamel bread box,C-007,45.95,sale\n2026-11-19,S-0373,T-0473,leather satchel,C-018,160.53,sale\n2026-11-20,S-0081,T-0181,copper kettle,C-003,28.99,sale\n2026-11-20,S-0171,T-0271,denim chore jacket,C-007,31.22,sale\n2026-11-21,S-0024,T-0124,walnut bookshelf,C-001,39.07,sale\n2026-11-21,S-0196,T-0296,pewter candlesticks,C-008,32.29,sale\n2026-11-22,S-0137,T-0237,oak picture frame,C-006,82.04,sale\n2026-11-22,S-0211,T-0311,cashmere cardigan,C-009,55.55,sale\n2026-11-23,S-0050,T-0150,oak picture frame,C-002,56.51,sale\n2026-11-23,S-0173,T-0273,leather satchel,C-007,57.59,sale\n2026-11-25,S-0026,T-0126,velvet armchair,C-001,57.44,sale\n2026-11-25,S-0082,T-0182,enamel bread box,C-003,112.86,sale\n2026-11-25,S-0234,T-0334,enamel bread box,C-010,63.44,sale\n2026-11-25,S-0434,T-0534,walnut bookshelf,C-022,138.14,sale\n2026-11-26,S-0172,T-0272,oak picture frame,C-007,93.89,sale\n2026-11-26,S-0331,T-0431,silk scarf,C-015,41.46,sale\n2026-11-27,S-0441,T-0541,milk glass pitcher,C-023,57.92,sale\n2026-11-28,S-0443,T-0543,cedar chest,C-003,64.00,sale\n";
+const SAMPLE_P = "Payout,Date,Consignor,Period,Amount,Method\nP-0081,2026-02-25,C-010,2026-01,156.77,Check\nP-0159,2026-02-25,C-019,2026-01,134.82,Check\nP-0028,2026-02-26,C-004,2026-01,32.25,Check\nP-0073,2026-02-26,C-009,2026-01,88.52,Check\nP-0090,2026-02-26,C-011,2026-01,18.06,Check\nP-0099,2026-02-26,C-012,2026-01,42.77,Check\nP-0001,2026-02-27,C-001,2026-01,33.78,Check\nP-0019,2026-02-27,C-003,2026-01,92.64,Check\nP-0037,2026-02-27,C-005,2026-01,73.40,Check\nP-0170,2026-02-27,C-021,2026-01,84.80,Check\nP-0010,2026-02-28,C-002,2026-01,98.29,Check\nP-0046,2026-02-28,C-006,2026-01,47.70,Check\nP-0055,2026-02-28,C-007,2026-01,59.17,Check\nP-0064,2026-02-28,C-008,2026-01,173.52,Check\nP-0109,2026-02-28,C-013,2026-01,39.15,Check\nP-0118,2026-02-28,C-014,2026-01,222.64,Check\nP-0127,2026-02-28,C-015,2026-01,30.15,Check\nP-0029,2026-03-25,C-004,2026-02,39.44,Check\nP-0056,2026-03-25,C-007,2026-02,140.74,Check\nP-0100,2026-03-25,C-012,2026-02,96.46,Check\nP-0011,2026-03-26,C-002,2026-02,60.73,Check\nP-0038,2026-03-26,C-005,2026-02,61.80,Check\nP-0074,2026-03-26,C-009,2026-02,34.83,Check\nP-0128,2026-03-26,C-015,2026-02,16.44,Check\nP-0171,2026-03-26,C-021,2026-02,104.94,Check\nP-0002,2026-03-27,C-001,2026-02,43.32,Check\nP-0020,2026-03-27,C-003,2026-02,211.57,Check\nP-0047,2026-03-27,C-006,2026-02,167.08,Check\nP-0082,2026-03-27,C-010,2026-02,82.65,Check\nP-0091,2026-03-27,C-011,2026-02,53.81,Check\nP-0110,2026-03-27,C-013,2026-02,62.50,Check\nP-0119,2026-03-27,C-014,2026-02,151.22,Check\nP-0136,2026-03-27,C-016,2026-02,50.99,Check\nP-0065,2026-03-28,C-008,2026-02,121.11,Check\nP-0144,2026-03-28,C-017,2026-02,103.66,Check\nP-0160,2026-03-28,C-019,2026-02,90.01,Check\nP-0066,2026-04-25,C-008,2026-03,17.99,Check\nP-0075,2026-04-25,C-009,2026-03,54.04,Check\nP-0137,2026-04-25,C-016,2026-03,55.04,Check\nP-0092,2026-04-26,C-011,2026-03,74.03,Check\nP-0111,2026-04-26,C-013,2026-03,19.41,Check\nP-0129,2026-04-26,C-015,2026-03,39.69,Check\nP-0172,2026-04-26,C-021,2026-03,108.40,Check\nP-0003,2026-04-27,C-001,2026-03,108.18,Check\nP-0012,2026-04-27,C-002,2026-03,43.43,Check\nP-0021,2026-04-27,C-003,2026-03,180.53,Check\nP-0030,2026-04-27,C-004,2026-03,35.40,Check\nP-0039,2026-04-27,C-005,2026-03,83.59,Check\nP-0101,2026-04-27,C-012,2026-03,102.27,Check\nP-0152,2026-04-27,C-018,2026-03,66.08,Check\nP-0161,2026-04-27,C-019,2026-03,130.61,Check\nP-0048,2026-04-28,C-006,2026-03,9.41,Check\nP-0057,2026-04-28,C-007,2026-03,185.61,Check\nP-0083,2026-04-28,C-010,2026-03,11.45,Check\nP-0120,2026-04-28,C-014,2026-03,171.90,Check\nP-0145,2026-04-28,C-017,2026-03,25.26,Check\nP-0022,2026-05-25,C-003,2026-04,139.33,Check\nP-0058,2026-05-25,C-007,2026-04,100.40,Check\nP-0084,2026-05-25,C-010,2026-04,73.39,Check\nP-0093,2026-05-25,C-011,2026-04,35.43,Check\nP-0102,2026-05-25,C-012,2026-04,23.91,Check\nP-0130,2026-05-25,C-015,2026-04,13.87,Check\nP-0153,2026-05-25,C-018,2026-04,58.67,Check\nP-0031,2026-05-26,C-004,2026-04,54.10,Check\nP-0067,2026-05-26,C-008,2026-04,28.38,Check\nP-0121,2026-05-26,C-014,2026-04,33.63,Check\nP-0040,2026-05-27,C-005,2026-04,51.54,Check\nP-0076,2026-05-27,C-009,2026-04,86.40,Check\nP-0112,2026-05-27,C-013,2026-04,74.10,Check\nP-0004,2026-05-28,C-001,2026-04,32.24,Check\nP-0013,2026-05-28,C-002,2026-04,67.63,Check\nP-0049,2026-05-28,C-006,2026-04,15.44,Check\nP-0138,2026-05-28,C-016,2026-04,31.96,Check\nP-0146,2026-05-28,C-017,2026-04,45.19,Check\nP-0162,2026-05-28,C-019,2026-04,78.52,Check\nP-0164,2026-05-28,C-020,2026-04,73.87,Check\nP-0173,2026-05-28,C-021,2026-04,142.36,Check\nP-0023,2026-06-25,C-003,2026-05,157.73,Check\nP-0041,2026-06-25,C-005,2026-05,146.09,Check\nP-0165,2026-06-25,C-020,2026-05,105.64,Check\nP-0179,2026-06-25,C-022,2026-05,67.52,Check\nP-0005,2026-06-26,C-001,2026-05,101.32,Check\nP-0131,2026-06-26,C-015,2026-05,59.91,Check\nP-0147,2026-06-26,C-017,2026-05,64.47,Check\nP-0050,2026-06-27,C-006,2026-05,29.93,Check\nP-0068,2026-06-27,C-008,2026-05,59.65,Check\nP-0103,2026-06-27,C-012,2026-05,84.70,Check\nP-0113,2026-06-27,C-013,2026-05,27.42,Check\nP-0139,2026-06-27,C-016,2026-05,12.20,Check\nP-0154,2026-06-27,C-018,2026-05,60.81,Check\nP-0014,2026-06-28,C-002,2026-05,95.93,Check\nP-0032,2026-06-28,C-004,2026-05,25.33,Check\nP-0059,2026-06-28,C-007,2026-05,419.60,Check\nP-0085,2026-06-28,C-010,2026-05,47.93,Check\nP-0094,2026-06-28,C-011,2026-05,14.90,Check\nP-0122,2026-06-28,C-014,2026-05,5.69,Check\nP-0163,2026-06-28,C-019,2026-05,63.88,Check\nP-0174,2026-06-28,C-021,2026-05,114.68,Check\nP-0015,2026-07-25,C-002,2026-06,71.85,Check\nP-0033,2026-07-25,C-004,2026-06,33.33,Check\nP-0060,2026-07-25,C-007,2026-06,328.00,Check\nP-0069,2026-07-25,C-008,2026-06,76.03,Check\nP-0086,2026-07-25,C-010,2026-06,178.90,Check\nP-0140,2026-07-25,C-016,2026-06,30.07,Check\nP-0166,2026-07-25,C-020,2026-06,62.25,Check\nP-0180,2026-07-25,C-022,2026-06,71.81,Check\nP-0051,2026-07-26,C-006,2026-06,65.95,Check\nP-0123,2026-07-26,C-014,2026-06,129.59,Check\nP-0155,2026-07-26,C-018,2026-06,78.49,Check\nP-0006,2026-07-27,C-001,2026-06,109.96,Check\nP-0077,2026-07-27,C-009,2026-06,94.50,Check\nP-0104,2026-07-27,C-012,2026-06,130.86,Check\nP-0114,2026-07-27,C-013,2026-06,26.26,Check\nP-0148,2026-07-27,C-017,2026-06,16.03,Check\nP-0175,2026-07-27,C-021,2026-06,16.62,Check\nP-0024,2026-07-28,C-003,2026-06,81.15,Check\nP-0042,2026-07-28,C-005,2026-06,7.39,Check\nP-0095,2026-07-28,C-011,2026-06,31.65,Check\nP-0132,2026-07-28,C-015,2026-06,51.15,Check\nP-0183,2026-07-28,C-023,2026-06,16.63,Check\nP-0025,2026-08-25,C-003,2026-07,149.05,Check\nP-0043,2026-08-25,C-005,2026-07,17.40,Check\nP-0078,2026-08-25,C-009,2026-07,108.26,Check\nP-0007,2026-08-26,C-001,2026-07,145.88,Check\nP-0070,2026-08-26,C-008,2026-07,113.21,Check\nP-0096,2026-08-26,C-011,2026-07,52.06,Check\nP-0105,2026-08-26,C-012,2026-07,215.87,Check\nP-0115,2026-08-26,C-013,2026-07,69.83,Check\nP-0124,2026-08-26,C-014,2026-07,127.66,Check\nP-0167,2026-08-26,C-020,2026-07,99.61,Check\nP-0184,2026-08-26,C-023,2026-07,92.17,Check\nP-0016,2026-08-27,C-002,2026-07,85.01,Check\nP-0034,2026-08-27,C-004,2026-07,60.00,Check\nP-0052,2026-08-27,C-006,2026-07,5.43,Check\nP-0133,2026-08-27,C-015,2026-07,43.39,Check\nP-0156,2026-08-27,C-018,2026-07,114.31,Check\nP-0181,2026-08-27,C-022,2026-07,51.91,Check\nP-0801,2026-08-27,C-008,2026-07,92.40,Check\nP-0801,2026-08-27,C-008,2026-07,92.40,Check\nP-0061,2026-08-28,C-007,2026-07,454.71,Check\nP-0087,2026-08-28,C-010,2026-07,28.88,Check\nP-0141,2026-08-28,C-016,2026-07,15.64,Check\nP-0149,2026-08-28,C-017,2026-07,52.18,Check\nP-0176,2026-08-28,C-021,2026-07,19.29,Check\nP-0071,2026-09-25,C-008,2026-08,35.79,Check\nP-0142,2026-09-25,C-016,2026-08,82.88,Check\nP-0182,2026-09-25,C-022,2026-08,54.20,Check\nP-0008,2026-09-26,C-001,2026-08,15.24,Check\nP-0017,2026-09-26,C-002,2026-08,45.53,Check\nP-0106,2026-09-26,C-012,2026-08,187.20,Check\nP-0157,2026-09-26,C-018,2026-08,40.61,Check\nP-0187,2026-09-26,C-030,2026-08,45.00,Check\nP-0035,2026-09-27,C-004,2026-08,48.81,Check\nP-0044,2026-09-27,C-005,2026-08,21.46,Check\nP-0079,2026-09-27,C-009,2026-08,83.34,Check\nP-0125,2026-09-27,C-014,2026-08,57.13,Check\nP-0150,2026-09-27,C-017,2026-08,7.24,Check\nP-0168,2026-09-27,C-020,2026-08,39.11,Check\nP-0177,2026-09-27,C-021,2026-08,17.81,Check\nP-0185,2026-09-27,C-023,2026-08,17.85,Check\nP-0026,2026-09-28,C-003,2026-08,41.59,Check\nP-0053,2026-09-28,C-006,2026-08,37.99,Check\nP-0062,2026-09-28,C-007,2026-08,435.82,Check\nP-0088,2026-09-28,C-010,2026-08,72.63,Check\nP-0097,2026-09-28,C-011,2026-08,54.17,Check\nP-0107,2026-09-28,C-012,2026-08,187.20,Check (re-run)\nP-0116,2026-09-28,C-013,2026-08,58.86,Check\nP-0134,2026-09-28,C-015,2026-08,45.77,Check\nP-0009,2026-10-25,C-001,2026-09,29.13,Check\nP-0027,2026-10-25,C-003,2026-09,93.60,Check\nP-0126,2026-10-25,C-014,2026-09,30.06,Check\nP-0151,2026-10-25,C-017,2026-09,52.07,Check\nP-0018,2026-10-26,C-002,2026-09,80.94,Check\nP-0054,2026-10-26,C-006,2026-09,164.20,Check\nP-0063,2026-10-26,C-007,2026-09,381.89,Check\nP-0108,2026-10-26,C-012,2026-09,120.52,Check\nP-0135,2026-10-26,C-015,2026-09,22.13,Check\nP-0158,2026-10-26,C-018,2026-09,91.00,Check\nP-0169,2026-10-26,C-020,2026-09,100.83,Check\nP-9001,2026-10-26,C-014,2026-13,44.00,Check\nP-0036,2026-10-27,C-004,2026-09,37.69,Check\nP-0045,2026-10-27,C-005,2026-09,32.80,Check\nP-0072,2026-10-27,C-008,2026-09,16.25,Check\nP-0089,2026-10-27,C-010,2026-09,27.04,Check\nP-0098,2026-10-27,C-011,2026-09,36.47,Check\nP-0117,2026-10-27,C-013,2026-09,15.37,Check\nP-0143,2026-10-27,C-016,2026-09,144.64,Check\nP-0178,2026-10-27,C-021,2026-09,57.46,Check\nP-0186,2026-10-27,C-023,2026-09,42.39,Check\nP-0080,2026-10-28,C-009,2026-09,61.00,Check\nP-9002,2026-11-31,C-016,2026-10,61.00,Check\n";
+const $=id=>document.getElementById(id);
+const money=c=>(c<0?"-$":"$")+Math.floor(Math.abs(c)/100).toLocaleString("en-US")+"."+String(Math.abs(c)%100).padStart(2,"0");
+const pctT=t=>Math.floor(t/10)+"."+(t%10)+"%";
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+const FILES={c:"",s:"",p:""};
+let LAST=null;
+$("theme").addEventListener("click",()=>{
+  const r=document.documentElement;
+  const dark=(r.dataset.theme||((matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"))==="dark";
+  r.dataset.theme=dark?"light":"dark";
+});
+function wireDrop(id,key,st){
+  const el=$(id),inp=el.querySelector("input");
+  const load=f=>{const rd=new FileReader();rd.onload=()=>{FILES[key]=rd.result;el.classList.add("loaded");
+    $(st).textContent="✓ "+f.name+" · "+(rd.result.split("\n").length-1)+" rows";};rd.readAsText(f);};
+  inp.addEventListener("change",()=>{if(inp.files[0])load(inp.files[0]);});
+  el.addEventListener("dragover",e=>{e.preventDefault();el.classList.add("over");});
+  el.addEventListener("dragleave",()=>el.classList.remove("over"));
+  el.addEventListener("drop",e=>{e.preventDefault();el.classList.remove("over");if(e.dataTransfer.files[0])load(e.dataTransfer.files[0]);});
+}
+wireDrop("drop_c","c","st_c");wireDrop("drop_s","s","st_s");wireDrop("drop_p","p","st_p");
+function dials(){return {due:+$("d_due").value,slack:+$("d_slack").value,floor:+$("d_floor").value};}
+function run(){
+  if(!FILES.c.trim()||!FILES.s.trim()||!FILES.p.trim()){alert("Load all three files (or try the sample shop).");return;}
+  let R;
+  try{R=window.CLERK.audit(FILES.c,FILES.s,FILES.p,dials());}catch(e){alert(e.message);return;}
+  LAST=R;
+  $("out").style.display="block";$("empty").style.display="none";
+  const withheld=R.recon.level==="withheld";
+  const b=$("banner");
+  b.className="banner "+(R.recon.level==="green"?"good":R.recon.level==="amber"?"warn":"bad");
+  $("b_ic").textContent=R.recon.level==="green"?"✓":"!";
+  $("b_h").textContent=R.recon.banner;
+  $("b_p").textContent=withheld
+    ? "A file this page cannot trust is a file it will not judge. Findings are withheld; the refusal list below says exactly which rows to fix."
+    : "Leak "+money(R.money.leak)+" = "+pctT(R.money.leakTenths)+" of "+money(R.money.audited)+" paid out · statements as of "+R.asOf+" · due "+R.dials.due+" d · slack "+money(R.dials.slack)+" · floor "+money(R.dials.floor);
+  // the split slip: reprints with the top finding, or the clean split
+  const top=withheld?null:R.findings.filter(f=>!f.small)[0];
+  if(top){
+    const own=R.perConsignor.find(x=>x.consignor===top.consignor);
+    const sh=own?10000-own.splitH:5000;
+    $("sl_shop").textContent=money(top.expected);
+    $("sl_shop_d").textContent="what "+top.consignor+" · "+top.name+"'s "+top.period+" statement actually came to";
+    $("sl_their").textContent=money(top.paid);
+    $("sl_their_d").textContent="what payout "+top.payout+" sent out — "+(top.evidence||top.verdict.toLowerCase());
+    $("sl_pct").textContent=own?("contract split "+(own.splitH/100)+"% / "+(sh/100)+"%"):"";
+    $("sl_stick").textContent=top.verdict;$("sl_stick").className="sticker";
+    $("slip").style.display="";
+  } else if(!withheld){
+    $("sl_shop").textContent=money(R.money.audited);$("sl_shop_d").textContent="paid out across "+R.counts.judged+" statements";
+    $("sl_their").textContent=money(R.money.owed);$("sl_their_d").textContent="still owed to consignors";
+    $("sl_pct").textContent="as of "+R.asOf;
+    $("sl_stick").textContent="LEDGER HOLDS";$("sl_stick").className="sticker ok";
+    $("slip").style.display="";
+  } else $("slip").style.display="none";
+  $("k_paid").textContent=withheld?"—":money(R.money.audited);
+  $("k_paid_d").textContent=withheld?"":R.counts.judged+" statements judged · "+R.counts.clean+" clean";
+  $("k_leak").textContent=withheld?"—":money(R.money.leak);
+  $("k_leak_d").textContent=withheld?"":pctT(R.money.leakTenths)+" of payout dollars · "+R.findings.filter(f=>!f.small).length+" findings"+(R.counts.smallStuff?" · "+R.counts.smallStuff+" small shelved":"");
+  $("k_owed").textContent=withheld?"—":money(R.money.owed);
+  $("k_owed_d").textContent=withheld?"":R.counts.short+" short + "+R.counts.neverPaid+" never paid";
+  $("k_wait").textContent=withheld?"—":money(R.money.waitingTotal);
+  $("k_wait_d").textContent=withheld?"":R.counts.waiting+" statements inside their window";
+  const chip=v=>v==="PAID TWICE"?"bad":v==="EMPTY MONTH"?"warn":"rose";
+  $("findT").innerHTML=withheld?"":R.findings.map(f=>
+    `<tr><td><code>${esc(f.payout)}</code></td><td>${esc(f.consignor)} · ${esc(f.name)}</td><td>${esc(f.period)}</td>`+
+    `<td><span class="chip ${chip(f.verdict)}">${esc(f.verdict)}</span>${f.small?' <span class="chip info">SMALL · SHELVED</span>':""}${f.evidence?`<div class="why">${esc(f.evidence)}</div>`:""}</td>`+
+    `<td class="num">${money(f.paid)}</td><td class="num">${money(f.expected)}</td><td class="num"><b>${money(f.leak)}</b></td></tr>`).join("");
+  $("n_find").textContent=withheld?"withheld":(R.findings.length||"none");
+  $("shelfT").innerHTML=withheld?"":R.shelf.map(s=>
+    `<tr><td>${esc(s.consignor)} · ${esc(s.name)}${s.closed?' <span class="chip warn">NO LONGER WITH THE SHOP</span>':""}</td><td>${esc(s.period)}</td>`+
+    `<td><span class="chip ${s.kind==="NEVER PAID"?"bad":"info"}">${esc(s.kind)}</span>${s.payout?`<div class="why">payout ${esc(s.payout)} came up short</div>`:""}</td>`+
+    `<td class="num"><b>${money(s.amount)}</b></td></tr>`).join("");
+  $("n_shelf").textContent=withheld?"withheld":(R.shelf.length?money(R.money.owed)+" across "+R.shelf.length:"none");
+  $("waitT").innerHTML=withheld?"":R.waiting.map(w=>
+    `<tr><td>${esc(w.consignor)} · ${esc(w.name)}</td><td>${esc(w.period)}</td><td class="num">${money(w.amount)}</td><td>${esc(w.due)}</td></tr>`).join("");
+  $("n_wait").textContent=withheld?"withheld":(R.waiting.length||"none");
+  $("parkT").innerHTML=withheld?"":(R.parked.map(p=>
+    `<li><code>${esc(p.id)}</code><span>${esc(p.reason)} — “${esc(p.consignor)}” · ${money(p.amount)}</span></li>`).join("")+
+    R.held.map(h=>`<li><code>${esc(h.id)}</code><span>appears ${h.copies} times in ${esc(h.file)} — all copies held, none judged · ${money(h.amount)} combined</span></li>`).join(""))||"<li><span>Nothing parked.</span></li>";
+  $("n_park").textContent=withheld?"withheld":(R.parked.length+R.held.length||"none");
+  $("refT").innerHTML=R.refusals.map(r=>
+    `<li><code>${esc(r.file)}:${r.line}</code><span><b>${esc(r.id)}</b> — ${esc(r.reason)}</span></li>`).join("")||"<li><span>Nothing refused.</span></li>";
+  $("n_ref").textContent=R.refusals.length||"none";
+  const rc=R.recon;
+  const chk=(name,ok)=>`<span class="chip ${ok?"good":"bad"}">${ok?"✓":"✗"} ${name}</span>`;
+  $("audit").innerHTML=
+    chk("every payout line gets exactly one verdict — "+R.counts.payoutRows+" in = "+R.counts.judged+" judged + "+R.counts.heldPayouts+" held + "+R.counts.parkedPayouts+" parked + "+R.counts.refusedPayouts+" refused",rc.rowsTie)+
+    chk("the leak re-adds from the findings list, to the cent",rc.leakReadd)+
+    chk("every consignor's ledger conserves: earned = applied + short + never paid + waiting",rc.conservation)+
+    chk("refusals ≤ 10% in every file",rc.refusalShare)+
+    chk("file order cannot change a verdict (statements are sorted before judging)",true);
+  window.__done=true;
+}
+$("sample").addEventListener("click",()=>{
+  FILES.c=SAMPLE_C;FILES.s=SAMPLE_S;FILES.p=SAMPLE_P;
+  for(const [id,st,n] of [["drop_c","st_c","consignors.csv"],["drop_s","st_s","sales.csv"],["drop_p","st_p","payouts.csv"]]){
+    $(id).classList.add("loaded");$(st).textContent="✓ sample "+n;
+  }
+  $("fict").style.display="inline-block";
+  window.__done=false;run();
+});
+$("run").addEventListener("click",()=>{window.__done=false;run();});
+for(const id of ["d_due","d_slack","d_floor"]) $(id).addEventListener("change",()=>{if(LAST){window.__done=false;run();}});
+$("dl").addEventListener("click",()=>{
+  if(!LAST){alert("Run the audit first.");return;}
+  const rows=[["Kind","Payout","Consignor","Name","Month","Verdict","Paid","Statement","Amount","Evidence"]];
+  for(const f of LAST.findings) rows.push(["finding",f.payout,f.consignor,f.name,f.period,f.verdict+(f.small?" (small, shelved)":""),(f.paid/100).toFixed(2),(f.expected/100).toFixed(2),(f.leak/100).toFixed(2),f.evidence]);
+  for(const s of LAST.shelf) rows.push(["owed",s.payout||"",s.consignor,s.name,s.period,s.kind+(s.closed?" (no longer with the shop)":""),"","",(s.amount/100).toFixed(2),""]);
+  for(const w of LAST.waiting) rows.push(["waiting","",w.consignor,w.name,w.period,"due "+w.due,"","",(w.amount/100).toFixed(2),""]);
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const b=new Blob([csv],{type:"text/csv"});const u=URL.createObjectURL(b);
+  const a=document.createElement("a");a.href=u;a.download="consignment_findings.csv";a.click();URL.revokeObjectURL(u);
+});
+$("pr").addEventListener("click",()=>window.print());
+window.__loaded=true;
+</script>
+</body></html>

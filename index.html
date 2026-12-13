@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Consignment Clerk — free consignor-payout audit · Build It With AI</title>
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="3" width="24" height="26" rx="3" fill="%23f7f1ea" stroke="%23b14a66" stroke-width="2"/><path d="M16 3 l-2 4 3 4 -3 4 3 4 -3 4 2 5" fill="none" stroke="%23b14a66" stroke-width="2" stroke-dasharray="2 2"/><rect x="7" y="7" width="6" height="2.6" rx="1.3" fill="%233c4454"/><rect x="19" y="7" width="6" height="2.6" rx="1.3" fill="%233c4454"/></svg>'>
+<meta name="description" content="Your consignors' statements recomputed from the register's own sales, held against the payout ledger: statements paid twice, paid at a flipped split, paid for empty months — and what your consignors are still owed. Free, offline, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Build It With AI">
+<meta property="og:title" content="The Consignment Clerk — free consignor-payout audit">
+<meta property="og:description" content="Your consignors' statements vs the payout ledger. One split was typed backwards. Free, offline, no sign-up.">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/consignment-clerk/">
+<meta property="og:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Consignment Clerk — free consignor-payout audit">
+<meta name="twitter:description" content="Your consignors' statements vs the payout ledger. One split was typed backwards. Free, offline, no sign-up.">
+<meta name="twitter:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
+<style>
+:root{--bg:#f7f1ea;--surface:#fffdf9;--ink:#2d2630;--mute:#6f6471;--dim:#9a8e9b;--line:#e4d9cf;--brand:#b14a66;--slate:#3c4454;
+--r:14px;--shadow:0 1px 2px rgba(60,40,50,.06),0 10px 26px -14px rgba(60,40,50,.22);
+--f:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;
+--m:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1216;--surface:#241920;--ink:#f3e9ec;--mute:#bda7b1;--dim:#8a7682;--line:#3b2b34;--brand:#d98a9d;--slate:#aab4c8;
+--shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);-webkit-font-smoothing:antialiased;
+background-image:radial-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1.2px);background-size:26px 26px}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 60px}
+.allt{display:inline-flex;margin:18px 0 0;font-weight:700;font-size:14px;color:var(--mute);text-decoration:none}
+.allt:hover{color:var(--ink)}
+.eyebrow{font:700 12px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-top:26px}
+h1{font-size:clamp(30px,5.4vw,46px);line-height:1.04;letter-spacing:-.03em;margin:12px 0 12px;font-weight:850}
+.sub{color:var(--mute);font-size:17.5px;max-width:60ch}
+.slip{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:26px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface)}
+.half{padding:18px;min-height:120px}
+.half.a{background:color-mix(in srgb,var(--slate) 8%,var(--surface))}
+.half.b{background:color-mix(in srgb,var(--brand) 7%,var(--surface))}
+.half .t{font:700 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.half .v{font-size:26px;font-weight:850;margin-top:6px;font-variant-numeric:tabular-nums}
+.half .d{color:var(--mute);font-size:13.5px;margin-top:4px}
+.tear{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
+.stick{position:absolute;right:12px;top:10px;transform:rotate(6deg);background:#b3362e;color:#fff;border-radius:8px;padding:5px 10px;font:800 11px var(--m);letter-spacing:.06em}
+@media(max-width:620px){.slip{grid-template-columns:1fr}.tear{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+.btn{display:inline-block;text-decoration:none;border-radius:12px;padding:13px 22px;font:800 16px var(--f)}
+.btn.p{background:var(--brand);color:#fff;box-shadow:0 6px 18px -8px var(--brand)}
+.btn.g{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.cards{display:grid;gap:14px;grid-template-columns:1fr;margin:10px 0 0}
+@media(min-width:700px){.cards{grid-template-columns:1fr 1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.card h3{margin:0 0 6px;font-size:16px}
+.card p{margin:0;color:var(--mute);font-size:14.5px}
+.card a{color:var(--brand);font-weight:700}
+ul.what{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14.5px}
+footer{color:var(--dim);font-size:13px;margin-top:34px;max-width:70ch}
+footer a{color:var(--mute)}
+</style>
+</head>
+<body><div class="wrap">
+<a class="allt" href="https://jonathangeorgegatz.github.io/tools/">&#8592; All free tools</a>
+<div class="eyebrow">Build It With AI &#183; Episode 56 &#183; free tool</div>
+<h1>The Consignment Clerk</h1>
+<p class="sub">Half the money in a consignment shop's register belongs to other people. This page recomputes every consignor's monthly statement from the register's own sales export — at each person's contract split — and holds it against the payout ledger. Statements paid twice, paid at the wrong split, paid for months refunds emptied; and the quieter column, the money your consignors are still owed.</p>
+<div class="slip" aria-hidden="true">
+  <div class="half a"><div class="t">the shop's half</div><div class="v">$187.20</div><div class="d">what the August statement actually came to</div></div>
+  <div class="half b"><div class="t">the consignor's half</div><div class="v">$187.20</div><div class="d">what went out &#8212; twice, nineteen days apart</div></div>
+  <div class="tear"></div><div class="stick">PAID TWICE</div>
+</div>
+<div class="btns">
+  <a class="btn p" href="tool.html">Open the tool</a>
+  <a class="btn g" href="prompts.html">The exact prompts</a>
+  <a class="btn g" href="Consignment_Clerk_KIT.zip">Download everything (zip)</a>
+</div>
+<div class="cards">
+  <div class="card"><h3>What it reads</h3><p>Three CSVs your consignment software already exports: the consignor list (with each contract split), the register's sales, the payout ledger. Everything runs in your browser; nothing you load leaves your computer.</p></div>
+  <div class="card"><h3>What it finds</h3><ul class="what"><li>statements paid twice</li><li>payouts over the statement &#8212; including a split typed backwards</li><li>checks for months refunds emptied</li><li>money still owed, split from money merely not due yet</li></ul></div>
+  <div class="card"><h3>How it earns trust</h3><p>A second, independent implementation replayed the sample ledger hundreds of times against this page with no disagreement; a real browser walked the shipped file with its network cut. The page audits its own arithmetic on every run &#8212; and refuses files it cannot read, out loud, line by line.</p></div>
+  <div class="card"><h3>The failed builds, kept</h3><p>Both wrong versions from the episode are in the kit and still run: <a href="v1.html">the close one</a> that quietly rewrote history, and <a href="v2.html">the strict one</a> that invented crimes. The bugs are the lesson.</p></div>
+</div>
+<footer>From the episode on the <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a> channel. The sample shop (Thimbleberry Consignment) and everyone in it are fictional. The tool reads your files and changes nothing; a finding is a line to check against the paper, not an accusation. <a href="https://jonathangeorgegatz.github.io/tools/">All free tools</a></footer>
+</div></body></html>

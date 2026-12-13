@@ -1,0 +1,74 @@
+THE CONSIGNMENT CLERK — the exact prompts from the episode, word for word.
+Paste them into your AI assistant in order. Prompt 1 builds the first version; prompts 2 and 3
+exist because the first two versions were wrong in ways worth understanding before you trust
+any tool with money that belongs to other people.
+
+================================ PROMPT 1 ================================
+
+Build me a single HTML file I can open in my browser, no internet, no account, that checks a
+consignment shop's payouts against its own sales.
+
+What it's for: I run a consignment shop. People leave their things with me; when a tag sells,
+the register records it, and at the end of each month I'm supposed to pay each consignor their
+contract share of what sold. I want to know whether the checks that actually went out match
+the statements the sales add up to.
+
+Data in: three pastes.
+1) The consignor list: CSV with columns Consignor, Name, Split, Signed, Status — Split is the
+   percent of each sale the consignor keeps, from their contract.
+2) The sales export: CSV with columns Date, Sale, Tag, Item, Consignor, Price, Type — Type is
+   sale or refund.
+3) The payout ledger: CSV with columns Payout, Date, Consignor, Period, Amount, Method —
+   Period is the statement month a payment covered, like 2026-08.
+
+What I want out: each consignor's statement recomputed month by month from the sales at their
+own split, compared with what was actually paid for that month — overpaid, underpaid, or
+clean — with totals. Show the arithmetic, not just a verdict.
+
+================================ PROMPT 2 ================================
+
+The checker caught the first version rewriting history: it credited a refund back to the month
+of the original sale — a month whose statement I had already paid — so it accused a correct
+check from April and invented a debt in May, while the June check that really did overpay
+sailed through clean. Fix the rule, and tighten the whole thing:
+
+- A refund belongs to the month it happens in. A month that goes negative carries its shortfall
+  FORWARD into the next statement — history never gets rewritten.
+- And be strict. I don't want anything slipping past this time: if a payout doesn't match its
+  statement exactly, flag it. If a month earned money and no check went out, flag it. Don't
+  wave anything through.
+
+================================ PROMPT 3 ================================
+
+Strict isn't the same as right — version two flagged penny rounding as discrepancies, called
+statements that aren't due yet "withheld", and treated every refund as money to claw back from
+the consignor. Make it a contract instead:
+
+- All money in whole integer cents, splits in hundredths of a percent, one documented rounding
+  rule (round half up), applied per sale row. No floating-point dollars anywhere.
+- ONE verdict per payout line, from a fixed ladder, in a fixed order: unknown consignor →
+  parked and named, never judged; a second payout for a statement month already paid → PAID
+  TWICE; a payout for a month with no net sales → EMPTY MONTH; then, and only then, the payout
+  meets its statement — over it (with the excess shown, and the flipped-split pattern called
+  out when the number matches), under it (a shortfall OWED to the consignor, never counted as
+  my leak), or clean.
+- A statement nobody paid is only "owed" after a due window I choose — 15, 30 or 60 days past
+  month end. Before that it sits in a "not due yet" list, plainly labelled. An overpayment at
+  or under a slack I choose is forgiven; leak findings under a small-stuff floor are shelved
+  and declared, not buried.
+- Judge the files in sorted order so the order of rows in my export can never change a verdict.
+- Refuse what you can't read, out loud: an impossible date, a price in words, a split that
+  says "40-60", a duplicated id — each refusal printed with its file, row and reason. Never
+  guess.
+- The page audits itself on every run: every payout line gets exactly one verdict; the leak
+  re-adds from the findings list to the cent; each consignor's ledger conserves (earned =
+  applied + short + never paid + waiting); refusals stay under ten percent per file. If any
+  check fails, print DO NOT TRUST THIS AUDIT across the top and withhold the findings.
+
+=========================== THE SECOND OPINION ===========================
+
+The episode also used an independent checker — the same written rules implemented again in
+Python, sharing no code with the page — run on the same three files. checker.py is in this
+folder: python3 checker.py consignors.csv sales.csv payouts.csv
+That second opinion is what caught version one's backdated refunds. When two implementations
+disagree, one of them is wrong, and it is worth finding out which before a consignor does.
