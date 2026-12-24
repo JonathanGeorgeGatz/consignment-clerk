@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consignment Payouts · DRAFT 1 (wrong on purpose, kept for the episode)</title>
+<!-- EP56 first draft, from the one-sentence prompt, kept runnable so you can see the bugs from the video.
+     BUG 1: the "Split %" box never says whose share it is. The draft treats it as the shop's commission and pays the
+            consignor the rest: type 40 for a consignor whose contract says she gets 40% and the draft pays her 60%.
+     BUG 2: a refund is taken off the month the item SOLD. A September sale refunded in October rewrites September,
+            a month that was already paid, and October pays out as if nothing came back.
+     The real app is index.html in this folder. -->
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;background:#111;color:#eee}
+input,select{font-size:16px;padding:6px;margin:2px 0;width:100%;box-sizing:border-box}button{font-size:16px;padding:8px 14px;margin-top:6px}
+table{width:100%;border-collapse:collapse;margin-top:12px}td,th{padding:6px 4px;border-bottom:1px solid #333;text-align:left}td:last-child,th:last-child{text-align:right}
+.warn{background:#5a1d14;padding:10px;border-radius:8px}.tot{font-weight:700}</style></head><body>
+<p class="warn">Draft 1 from Episode 56 on Jonathan Gatz's YouTube channel. This build is wrong on purpose (see the comment at the top of the file). Use the real app: <a href="./" style="color:#9cf">the Consignment Clerk</a>.</p>
+<h1>Consignment Payouts</h1>
+<form id="f">
+<input id="consignor" placeholder="Consignor"><input id="item" placeholder="Item"><input id="price" placeholder="Price">
+<input id="split" placeholder="Split %"><input id="sold" placeholder="Date sold (YYYY-MM-DD)"><input id="refunded" placeholder="Refunded? (yes/no)"><button>Add item</button></form>
+<h2>What I owe each consignor</h2>
+<select id="month"></select>
+<table><thead><tr><th>Consignor</th><th>Items</th><th>Owed</th></tr></thead><tbody id="list"></tbody></table>
+<script>
+var items=[
+ {consignor:"Verity Lamb",item:"Wool coat, charcoal",price:185,split:40,sold:"2026-10-09",refunded:"no"},
+ {consignor:"Verity Lamb",item:"Leather tote",price:102.5,split:40,sold:"2026-10-22",refunded:"no"},
+ {consignor:"Dorian Trevino",item:"Brass floor lamp",price:64,split:50,sold:"2026-10-03",refunded:"no"},
+ {consignor:"Dorian Trevino",item:"Oak side chair",price:140,split:50,sold:"2026-10-27",refunded:"no"},
+ {consignor:"Tansy Mireles",item:"Denim jacket",price:72,split:50,sold:"2026-09-14",refunded:"yes"},
+ {consignor:"Tansy Mireles",item:"Knit beanie",price:24,split:50,sold:"2026-10-20",refunded:"no"},
+ {consignor:"Imogen Hartwell",item:"Linen wrap dress",price:95,split:60,sold:"2026-10-15",refunded:"no"},
+ {consignor:"Casper Hult",item:"Leather work boots",price:80,split:40,sold:"2026-10-11",refunded:"no"},
+ {consignor:"Petra Lindegaard",item:"Quilted throw",price:42,split:50,sold:"2026-09-05",refunded:"no"}];
+function months(){var m={};items.forEach(function(i){if(i.sold)m[i.sold.slice(0,7)]=1;});return Object.keys(m).sort().reverse();}
+function draw(){
+ var sel=document.getElementById("month"),cur=sel.value;
+ sel.innerHTML=months().map(function(m){return "<option>"+m+"</option>";}).join("");if(cur)sel.value=cur;
+ var m=sel.value,by={},tot=0;
+ items.forEach(function(i){if(!i.sold||i.sold.slice(0,7)!==m)return;
+  var owed=i.price*(100-i.split)/100;          // split = the shop's cut; consignor gets the rest
+  if(i.refunded==="yes")owed=-owed;             // a refund comes off the month the item sold
+  by[i.consignor]=by[i.consignor]||{n:0,owed:0};by[i.consignor].n++;by[i.consignor].owed+=owed;});
+ var rows=Object.keys(by).map(function(k){tot+=Math.max(0,by[k].owed);return "<tr><td>"+k+"</td><td>"+by[k].n+"</td><td>$"+Math.max(0,by[k].owed).toFixed(2)+"</td></tr>";});
+ rows.push("<tr class='tot'><td>Total to pay out</td><td></td><td>$"+tot.toFixed(2)+"</td></tr>");
+ document.getElementById("list").innerHTML=rows.join("");
+}
+document.getElementById("month").onchange=draw;
+document.getElementById("f").onsubmit=function(e){e.preventDefault();
+ items.push({consignor:consignor.value,item:item.value,price:parseFloat(price.value)||0,split:parseFloat(split.value)||0,sold:sold.value,refunded:refunded.value||"no"});
+ this.reset();draw();};
+draw();
+</script>
+<script data-goatcounter="https://classagatz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>

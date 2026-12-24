@@ -2,83 +2,575 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Consignment Clerk — free consignor-payout audit · Build It With AI</title>
-<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="3" width="24" height="26" rx="3" fill="%23f7f1ea" stroke="%23b14a66" stroke-width="2"/><path d="M16 3 l-2 4 3 4 -3 4 3 4 -3 4 2 5" fill="none" stroke="%23b14a66" stroke-width="2" stroke-dasharray="2 2"/><rect x="7" y="7" width="6" height="2.6" rx="1.3" fill="%233c4454"/><rect x="19" y="7" width="6" height="2.6" rx="1.3" fill="%233c4454"/></svg>'>
-<meta name="description" content="Your consignors' statements recomputed from the register's own sales, held against the payout ledger: statements paid twice, paid at a flipped split, paid for empty months — and what your consignors are still owed. Free, offline, no sign-up.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Build It With AI">
-<meta property="og:title" content="The Consignment Clerk — free consignor-payout audit">
-<meta property="og:description" content="Your consignors' statements vs the payout ledger. One split was typed backwards. Free, offline, no sign-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Consignment Clerk · consignor payouts, splits and contract dates</title>
+<meta name="claude:search" content="A free mobile consignment payout app for small consignment and resale shops. Each consignor's share lives on their contract (consignor gets N percent). Monthly statements show the math in one line, refunds come off the month they happen and carry forward instead of going negative, paid statements never change, and items past their contract date are flagged for a call. Works offline, saves on the device.">
+<meta name="description" content="Free consignment payout tracker for resale shops: each consignor's share on their contract, one line of math per check, refunds in the right month, carry-forwards instead of minus signs, and items past their contract date. Works offline, saves on your phone.">
+<meta name="theme-color" content="#f4faf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1513" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Consign Clerk"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="canonical" href="https://jonathangeorgegatz.github.io/consignment-clerk/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Jonathan Gatz">
+<meta property="og:title" content="The Consignment Clerk: consignor checks that add up">
+<meta property="og:description" content="Each consignor's share on their contract, one line of math per check, refunds in the right month. Free, no sign-up, works offline.">
 <meta property="og:url" content="https://jonathangeorgegatz.github.io/consignment-clerk/">
 <meta property="og:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="The Consignment Clerk — free consignor-payout audit">
-<meta name="twitter:description" content="Your consignors' statements vs the payout ledger. One split was typed backwards. Free, offline, no sign-up.">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Consignment Clerk: a free consignment payout app from Jonathan Gatz">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="The Consignment Clerk: consignor checks that add up">
+<meta name="twitter:description" content="Each consignor's share on their contract, one line of math per check, refunds in the right month. Free.">
 <meta name="twitter:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
+<!-- APP KIT v1: identity = sage-teal tint + thread-teal accent + hang-tag icon. EP56. -->
 <style>
-:root{--bg:#f7f1ea;--surface:#fffdf9;--ink:#2d2630;--mute:#6f6471;--dim:#9a8e9b;--line:#e4d9cf;--brand:#b14a66;--slate:#3c4454;
---r:14px;--shadow:0 1px 2px rgba(60,40,50,.06),0 10px 26px -14px rgba(60,40,50,.22);
---f:ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",system-ui,Roboto,Arial,sans-serif;
---m:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1216;--surface:#241920;--ink:#f3e9ec;--mute:#bda7b1;--dim:#8a7682;--line:#3b2b34;--brand:#d98a9d;--slate:#aab4c8;
---shadow:0 1px 2px rgba(0,0,0,.35),0 12px 30px -14px rgba(0,0,0,.6)}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f);-webkit-font-smoothing:antialiased;
-background-image:radial-gradient(color-mix(in srgb,var(--line) 55%,transparent) 1px,transparent 1.2px);background-size:26px 26px}
-.wrap{max-width:860px;margin:0 auto;padding:0 20px 60px}
-.allt{display:inline-flex;margin:18px 0 0;font-weight:700;font-size:14px;color:var(--mute);text-decoration:none}
-.allt:hover{color:var(--ink)}
-.eyebrow{font:700 12px var(--m);letter-spacing:.12em;text-transform:uppercase;color:var(--brand);margin-top:26px}
-h1{font-size:clamp(30px,5.4vw,46px);line-height:1.04;letter-spacing:-.03em;margin:12px 0 12px;font-weight:850}
-.sub{color:var(--mute);font-size:17.5px;max-width:60ch}
-.slip{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:26px 0;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);background:var(--surface)}
-.half{padding:18px;min-height:120px}
-.half.a{background:color-mix(in srgb,var(--slate) 8%,var(--surface))}
-.half.b{background:color-mix(in srgb,var(--brand) 7%,var(--surface))}
-.half .t{font:700 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
-.half .v{font-size:26px;font-weight:850;margin-top:6px;font-variant-numeric:tabular-nums}
-.half .d{color:var(--mute);font-size:13.5px;margin-top:4px}
-.tear{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
-.stick{position:absolute;right:12px;top:10px;transform:rotate(6deg);background:#b3362e;color:#fff;border-radius:8px;padding:5px 10px;font:800 11px var(--m);letter-spacing:.06em}
-@media(max-width:620px){.slip{grid-template-columns:1fr}.tear{left:0;right:0;top:50%;bottom:auto;border-left:0;border-top:2px dashed color-mix(in srgb,var(--ink) 35%,transparent)}}
-.btns{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
-.btn{display:inline-block;text-decoration:none;border-radius:12px;padding:13px 22px;font:800 16px var(--f)}
-.btn.p{background:var(--brand);color:#fff;box-shadow:0 6px 18px -8px var(--brand)}
-.btn.g{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
-.cards{display:grid;gap:14px;grid-template-columns:1fr;margin:10px 0 0}
-@media(min-width:700px){.cards{grid-template-columns:1fr 1fr}}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
-.card h3{margin:0 0 6px;font-size:16px}
-.card p{margin:0;color:var(--mute);font-size:14.5px}
-.card a{color:var(--brand);font-weight:700}
-ul.what{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14.5px}
-footer{color:var(--dim);font-size:13px;margin-top:34px;max-width:70ch}
-footer a{color:var(--mute)}
+/* Jonathan Gatz free tools · App Kit v1 (12-20). Shared look for every rebuilt tool.
+   A tool sets only --acc / --acc-ink (+ optional --tint-a/--tint-b) on :root. Light + dark follow the device. */
+:root{color-scheme:light dark;
+ --acc:#ff7a59;--acc-ink:#2a0b18;--tint-a:#5a1630;--tint-b:#3d0e22;
+ --bg:#1f0811;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--field:rgba(0,0,0,.25);--line:rgba(255,255,255,.1);
+ --ink:#fff4f6;--mute:rgba(255,236,241,.62);--ok:#7ee2ae;--warn-bg:rgba(255,160,110,.12);--warn-ink:#ffd2bf;--paper:#fffaf4;--paper2:#ffece3;--paper-ink:#2a0b18;
+ --bar:rgba(25,6,13,.82);--shadow:0 10px 30px rgba(0,0,0,.28);--r:22px;
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+ --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,Roboto,system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root{
+ --bg:#fbf4f5;--card:#ffffff;--card2:rgba(42,11,24,.06);--field:rgba(42,11,24,.04);--line:rgba(42,11,24,.1);
+ --ink:#2a0b18;--mute:rgba(42,11,24,.58);--ok:#16a066;--warn-bg:#fff0e8;--warn-ink:#9a3b14;--bar:rgba(251,244,245,.86);--paper:#fff0ea;--paper2:#ffe2d4;--shadow:0 10px 30px rgba(90,22,48,.12);
+ --tint-a:#ffd9e2;--tint-b:#ffe9ee}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 60% at 85% -10%,var(--tint-a) 0%,transparent 60%),radial-gradient(90% 50% at -10% 10%,var(--tint-b) 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.45 var(--f);overflow-x:clip;letter-spacing:-.006em}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+/* header */
+.k-head .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:calc(env(safe-area-inset-top,0px) + 14px) 14px;flex-wrap:wrap}
+.k-back{display:inline-flex;align-items:center;gap:2px;font-weight:600;font-size:15px;color:var(--acc);text-decoration:none;min-height:32px}
+.k-title{margin:2px 0 0;font:800 clamp(34px,7vw,52px)/1.02 var(--fd);letter-spacing:-.035em}
+.k-pill{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--card2);font-weight:600;font-size:15px}
+.k-pill input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+/* segmented control */
+.k-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:14px;padding:4px;max-width:420px;margin-bottom:18px}
+.k-seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;background:var(--ink);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.k-seg button{position:relative;z-index:1;height:38px;font-weight:600;font-size:15px;color:var(--mute)}
+.k-seg button[aria-selected=true]{color:var(--bg)}
+/* layout */
+.k-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:800px){.k-grid{grid-template-columns:minmax(0,1fr)}}
+.k-col{display:grid;gap:16px}
+.k-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.k-card{box-shadow:none;backdrop-filter:blur(20px)}}
+.k-ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.k-ch h2{margin:0;font:700 19px/1.2 var(--fd);letter-spacing:-.02em}
+.k-hint{font-size:14px;color:var(--mute)}
+.k-banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:16px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+/* inputs */
+.k-money{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k-field{display:block;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.k-field>span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.k-field div{display:flex;align-items:baseline;gap:2px}
+.k-field b{font-weight:700;font-size:24px;color:var(--mute)}
+.k-field input{width:100%;border:0;background:none;font-weight:700;font-size:28px;letter-spacing:-.02em;padding:0;min-height:40px;outline:none}
+.k-field input::placeholder{color:var(--mute);opacity:.45}
+.k-field:focus-within{border-color:var(--acc)}
+.k-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.k-total strong{font:800 40px/1 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--field);padding:0 14px;font-size:16px;width:100%}
+.k-time{height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 10px;min-width:8.5em}
+/* rows */
+.k-rows{list-style:none;margin:0;padding:0}
+.k-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.k-row:first-child{border-top:0}
+.k-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:#2a0b18}
+.k-row.off .k-av{filter:grayscale(1) opacity(.55)}
+.k-row .nm{font-weight:600}.k-row.off .nm{color:var(--mute)}
+.k-sub{font-weight:500;font-size:13px;color:var(--mute);margin-left:4px}
+.k-link{font-size:14px;color:var(--acc);font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:30px;border-radius:8px}
+.k-quiet{font-size:14px;color:var(--mute);display:inline-flex;min-height:30px;align-items:center}
+.k-expand{grid-column:2/-1;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding-top:4px}
+.k-expand label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+/* controls */
+.k-sw{width:51px;height:31px;border-radius:999px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);position:relative;flex:none}
+.k-sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.k-sw[aria-checked=true]{background:var(--ok);box-shadow:none}
+.k-sw[aria-checked=true] i{transform:translateX(20px)}
+.k-chips{display:flex;gap:6px;flex-wrap:wrap}
+.k-chip{height:36px;padding:0 14px;border-radius:999px;background:var(--card2);font-size:14px;font-weight:600;color:var(--mute)}
+.k-chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.k-btn{height:48px;padding:0 20px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:16px}
+.k-btn:disabled{opacity:.4;cursor:default}
+.k-ghost{height:44px;padding:0 16px;border-radius:12px;background:var(--card2);font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.k-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card2)}
+.k-step{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);gap:10px}
+.k-step:first-child{border-top:0}
+.k-step .ctl{display:flex;align-items:center;background:var(--card2);border-radius:12px}
+.k-step .ctl button{width:44px;height:40px;font-size:22px;font-weight:600}
+.k-step .ctl span{min-width:3.2em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.k-add{display:grid;gap:10px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}
+.k-add .row{display:flex;gap:8px}
+/* states */
+.k-empty{text-align:center;padding:18px 6px 6px}.k-empty .big{font:700 20px/1.25 var(--fd);margin:0 0 4px}.k-empty p{margin:0 0 4px;color:var(--mute)}
+.k-place{border:1.5px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--mute)}
+.k-info{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.k-info.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.k-info svg{flex:none;margin-top:1px}
+/* paper slips */
+.k-slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.k-slip{background:var(--paper);color:var(--paper-ink);border-radius:14px 14px 4px 4px;padding:14px 14px 20px;box-shadow:0 10px 30px rgba(0,0,0,.18);
+ -webkit-mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x;mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x}
+@media (prefers-color-scheme:light){.k-slip{box-shadow:0 0 0 1px rgba(42,11,24,.08),0 10px 24px rgba(90,22,48,.12)}}
+.k-slip.alt{background:var(--paper2)}
+.k-slip .r{font-size:12px;font-weight:600;color:#9a5a6c}.k-slip .n{font-weight:700;margin-top:2px}
+.k-slip .a{font:800 30px/1.1 var(--fd);letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.k-slip small{display:block;color:#7a4a5a;font-size:13px}
+/* lists + tables */
+.k-list{list-style:none;margin:0;padding:0}.k-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.k-list li:first-child{border-top:0}
+.k-big{font:800 42px/1.05 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.k-table th,.k-table td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}.k-table th{font-size:13px;color:var(--mute);font-weight:500}.k-table .rt{text-align:right}
+.k-scroll{overflow-x:auto}
+/* action bar + toast */
+.k-main{padding-bottom:130px}
+.k-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.k-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.k-bar .st{font-size:14px;color:var(--mute)}.k-bar .st b{display:block;color:var(--ink);font-size:17px}.k-bar .st b.ok{color:var(--ok)}
+.k-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:92vw;font-weight:600;white-space:nowrap}
+.k-toast button{height:36px;padding:0 14px;border-radius:10px;background:var(--bg);color:var(--ink)}
+.k-foot{font-size:13px;color:var(--mute);margin-top:26px}
+@media(prefers-reduced-motion:no-preference){.k-seg .thumb{transition:transform .32s cubic-bezier(.2,.9,.25,1)}.k-sw i{transition:transform .25s cubic-bezier(.2,.9,.25,1)}.k-sw{transition:background .2s}.k-slip{animation:k-rise .35s cubic-bezier(.2,.9,.25,1) both}@keyframes k-rise{from{opacity:0;transform:translateY(8px)}}.k-toast{animation:k-rise .25s ease-out}}
+@media print{.k-bar,.k-toast,.k-seg,.k-back{display:none!important}body{background:#fff;color:#000}}
+
+:root{--acc:#5fd3b5;--acc-ink:#062019;--tint-a:#123a32;--tint-b:#0f2a25;--bg:#0b1513;--paper:#f3fbf8;--paper2:#fbf6ea}
+@media (prefers-color-scheme:light){:root{--ink:#12241f;--mute:rgba(18,36,31,.62);--line:rgba(18,36,31,.11);--card2:rgba(18,36,31,.06);--field:rgba(18,36,31,.04);--bar:rgba(244,250,247,.9);--acc:#0f7a63;--acc-ink:#fff;--tint-a:#cfeee4;--tint-b:#e5f5ef;--bg:#f4faf7;--paper:#ecf8f3;--paper2:#fbf4e4}}
+.ob-kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ob-kpi{background:var(--card2);border-radius:16px;padding:14px 16px}
+.ob-kpi b{display:block;font:800 clamp(24px,6vw,32px)/1.05 var(--fd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}
+.ob-kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.ob-grp{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:18px 2px 6px}
+.ob-grp.late{color:#ff8f7d}@media (prefers-color-scheme:light){.ob-grp.late{color:#c2412d}}
+.ob-row{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 2px;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;color:inherit;font:inherit}
+.ob-row:first-of-type{border-top:0}
+.ob-date{text-align:center;border-radius:12px;background:var(--card2);padding:6px 0;line-height:1.1}
+.ob-date small{display:block;font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+.ob-date b{font-size:20px;font-variant-numeric:tabular-nums}
+.ob-date.late{background:rgba(255,120,100,.18)}
+.ob-who b{display:block;font-size:16px}.ob-who span{display:block;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ob-amt{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;white-space:nowrap}
+.ob-amt small{display:block;font-weight:600;font-size:12px;color:var(--mute)}
+.ob-amt.full{color:var(--ok)}.ob-amt.over{color:#ffc860}@media (prefers-color-scheme:light){.ob-amt.over{color:#a8670a}}
+.ob-detail{padding:4px 2px 14px;border-top:0}
+.ob-math{font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;background:var(--card2);border-radius:12px;padding:10px 12px;margin:2px 0 10px}
+.ob-flag{font-size:14px;line-height:1.45;border-radius:12px;padding:10px 12px;margin:0 0 10px;background:rgba(255,200,96,.14)}
+.ob-acts{display:flex;gap:8px;flex-wrap:wrap}
+.ob-pay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.ob-pay input,.ob-form input,.ob-form textarea{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 12px;font-size:16px;width:100%;color:inherit;box-sizing:border-box}
+.ob-form label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin:12px 0 6px}
+.ob-form textarea{height:140px;padding:10px 12px;font:14px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace}
+.ob-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ob-err{color:#ff8f7d;font-size:14px;margin:8px 0 0;min-height:1.2em}@media (prefers-color-scheme:light){.ob-err{color:#c2412d}}
+.ob-aside li{font-size:14px;line-height:1.45;padding:4px 0}
+.ob-who .cc-share,.cc-share{display:inline-block!important;white-space:nowrap;overflow:visible;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--card2);color:var(--mute);margin-left:6px;vertical-align:middle}
+.ob-date b.m{font-size:15px}
+.cc-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 2px;border-top:1px solid var(--line)}
+.cc-item:first-child{border-top:0}.cc-item b{display:block;font-size:15px}.cc-item span{font-size:13px;color:var(--mute)}
+.cc-item .ob-acts{justify-content:flex-end}.cc-item .k-ghost{padding:6px 10px;font-size:14px}
+select.cc-sel{height:46px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 10px;font-size:16px;width:100%;color:inherit}
 </style>
 </head>
-<body><div class="wrap">
-<a class="allt" href="https://jonathangeorgegatz.github.io/tools/">&#8592; All free tools</a>
-<div class="eyebrow">Build It With AI &#183; Episode 56 &#183; free tool</div>
-<h1>The Consignment Clerk</h1>
-<p class="sub">Half the money in a consignment shop's register belongs to other people. This page recomputes every consignor's monthly statement from the register's own sales export — at each person's contract split — and holds it against the payout ledger. Statements paid twice, paid at the wrong split, paid for months refunds emptied; and the quieter column, the money your consignors are still owed.</p>
-<div class="slip" aria-hidden="true">
-  <div class="half a"><div class="t">the shop's half</div><div class="v">$187.20</div><div class="d">what the August statement actually came to</div></div>
-  <div class="half b"><div class="t">the consignor's half</div><div class="v">$187.20</div><div class="d">what went out &#8212; twice, nineteen days apart</div></div>
-  <div class="tear"></div><div class="stick">PAID TWICE</div>
-</div>
-<div class="btns">
-  <a class="btn p" href="tool.html">Open the tool</a>
-  <a class="btn g" href="prompts.html">The exact prompts</a>
-  <a class="btn g" href="Consignment_Clerk_KIT.zip">Download everything (zip)</a>
-</div>
-<div class="cards">
-  <div class="card"><h3>What it reads</h3><p>Three CSVs your consignment software already exports: the consignor list (with each contract split), the register's sales, the payout ledger. Everything runs in your browser; nothing you load leaves your computer.</p></div>
-  <div class="card"><h3>What it finds</h3><ul class="what"><li>statements paid twice</li><li>payouts over the statement &#8212; including a split typed backwards</li><li>checks for months refunds emptied</li><li>money still owed, split from money merely not due yet</li></ul></div>
-  <div class="card"><h3>How it earns trust</h3><p>A second, independent implementation replayed the sample ledger hundreds of times against this page with no disagreement; a real browser walked the shipped file with its network cut. The page audits its own arithmetic on every run &#8212; and refuses files it cannot read, out loud, line by line.</p></div>
-  <div class="card"><h3>The failed builds, kept</h3><p>Both wrong versions from the episode are in the kit and still run: <a href="v1.html">the close one</a> that quietly rewrote history, and <a href="v2.html">the strict one</a> that invented crimes. The bugs are the lesson.</p></div>
-</div>
-<footer>From the episode on the <a href="https://www.youtube.com/@jonathangatz">Build It With AI</a> channel. The sample shop (Thimbleberry Consignment) and everyone in it are fictional. The tool reads your files and changes nothing; a finding is a line to check against the paper, not an accusation. <a href="https://jonathangeorgegatz.github.io/tools/">All free tools</a></footer>
-</div></body></html>
+<body>
+<header class="k-head"><div class="wrap">
+ <div><a class="k-back" href="https://jonathangeorgegatz.github.io/tools/"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>Free tools</a><h1 class="k-title">Consignment Clerk</h1></div>
+ <span class="k-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span id="dlab">Today</span></span>
+</div></header>
+<main class="wrap k-main">
+ <div class="k-seg" role="tablist" aria-label="Views" id="seg"><span class="thumb"></span>
+  <button role="tab" data-view="board" aria-selected="true">Payout</button><button role="tab" data-view="items" aria-selected="false">Items</button><button role="tab" data-view="setup" aria-selected="false">Setup</button></div>
+ <div class="k-banner" id="sample" hidden><span>You're looking at a <b>sample consignment shop</b> on payout day, Monday, November 2. Try it, then start fresh.</span><button class="k-ghost" id="mine">Use my shop</button></div>
+
+ <section id="v-board"><div class="k-grid">
+  <div class="k-col">
+   <div class="k-card" id="totals"><div class="ob-kpis">
+    <div class="ob-kpi"><span id="ktotlab">To pay out</span><b id="ktotal">$0.00</b></div>
+    <div class="ob-kpi"><span>Checks to write</span><b id="kchecks">0</b></div></div>
+    <p class="k-hint" style="margin:10px 2px 0">Each consignor's share comes from their contract. Refunds come off the month they happen; a month that's been paid never changes.</p></div>
+   <div class="k-card" id="notices" hidden></div>
+  </div>
+  <div class="k-col"><div class="k-card" id="boardcard"><div class="k-ch"><h2>Checks to write</h2><span class="k-hint" id="nchk"></span></div><div id="board"></div></div></div>
+ </div></section>
+
+ <section id="v-items" hidden><div class="k-grid">
+  <div class="k-col"><div class="k-card"><div class="k-ch"><h2>New item</h2></div>
+   <form class="ob-form" id="iform" autocomplete="off">
+    <label for="icons">Consignor</label><select class="cc-sel" id="icons"></select>
+    <div class="ob-two"><div><label for="itag">Tag</label><input id="itag" placeholder="T-1100"></div><div><label for="iprice">Price</label><input id="iprice" inputmode="decimal" placeholder="$0.00"></div></div>
+    <label for="iname">Item</label><input id="iname" placeholder="Wool coat, charcoal">
+    <label for="iin">Date in</label><input id="iin" type="date">
+    <p class="ob-err" id="ierr"></p><button class="k-btn" id="isave">Add item</button>
+   </form></div></div>
+  <div class="k-col"><div class="k-card"><div class="k-ch"><h2>On the floor</h2><span class="k-hint" id="nfloor"></span></div><div id="floor"></div></div>
+   <div class="k-card"><div class="k-ch"><h2>Sold</h2></div><div id="sold"></div></div></div>
+ </div></section>
+
+ <section id="v-setup" hidden><div class="k-grid">
+  <div class="k-col">
+   <div class="k-card"><div class="k-ch"><h2>Consignors</h2></div><div id="clist"></div>
+    <form class="ob-form" id="cform" autocomplete="off">
+     <label for="cname">Name</label><input id="cname" placeholder="Verity Lamb">
+     <div class="ob-two"><div><label for="cshare">Consignor gets __%</label><input id="cshare" inputmode="decimal" placeholder="40"></div><div><label for="cdays">Contract days</label><input id="cdays" inputmode="numeric" placeholder="90"></div></div>
+     <p class="ob-err" id="cerr"></p><button class="k-btn">Add consignor</button></form></div>
+   <div class="k-card"><div class="k-ch"><h2>Bring in a list</h2></div>
+    <p class="k-hint" style="margin:0 0 8px">Paste rows from a spreadsheet: tag, consignor, item, price, date in, date sold (blank if not sold). Any row it can't read is set aside and counted, never guessed.</p>
+    <form class="ob-form" id="imp"><textarea id="itext" placeholder="T-1100, Verity Lamb, Wool coat, 185, 2026-09-03, 2026-10-09"></textarea><p class="ob-err" id="iout"></p><button class="k-btn">Add these items</button></form></div>
+  </div>
+  <div class="k-col">
+   <div class="k-card" id="installcard"><div class="k-ch"><h2>Put it on your phone</h2></div><p class="k-hint" style="margin:0 0 12px" id="installtxt">Open it from your home screen like an app. It works with no signal.</p><button class="k-btn" id="install">Add to Home Screen</button></div>
+   <div class="k-card"><div class="k-ch"><h2>Your data</h2></div><p class="k-hint" style="margin:0 0 12px">Saved on this device only. Nothing you type is uploaded. Make a backup to move it to another phone.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="k-ghost" id="bk">Save a backup</button><label class="k-ghost" style="cursor:pointer">Restore<input type="file" id="rs" accept=".json,application/json" hidden></label><button class="k-ghost" id="erase">Erase everything</button></div><p class="k-hint" id="dataq" style="margin:10px 0 0"></p></div>
+  </div>
+ </div></section>
+ <p class="k-foot">Want to build this yourself? Every prompt is in the <a href="build.html">build-along pack</a>. Built on camera in <a href="https://www.youtube.com/@jonathangatz">Episode 56 on Jonathan Gatz's YouTube channel</a>.</p>
+</main>
+<div class="k-bar" id="bar"><div class="wrap"><div class="st" id="status">—</div><button class="k-btn" id="newbtn">+ New item</button></div></div>
+<div class="k-toast" id="k-toast" hidden><span></span><button>Undo</button></div>
+<script>
+/* Jonathan Gatz free tools · App Kit v1 (12-20). Small helpers every rebuilt tool shares. No network, no dependencies. */
+window.Kit = (function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const today = () => iso(new Date());
+  const dobj = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const addDays = (s, n) => { const d = dobj(s); d.setDate(d.getDate() + n); return iso(d); };
+  const nice = (s) => dobj(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const money = (c) => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  // Saved workspace: one JSON blob per tool, in this browser only.
+  function store(key) {
+    return {
+      load() { try { const t = localStorage.getItem(key); return t ? JSON.parse(t) : null; } catch (e) { return null; } },
+      save(v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch (e) { return false; } },
+      clear() { try { localStorage.removeItem(key); } catch (e) {} }
+    };
+  }
+
+  // Toast with optional Undo (expects #k-toast > span + button).
+  let tT = null, undoFn = null;
+  function toast(msg, onUndo) {
+    const t = $("k-toast"); if (!t) return;
+    t.querySelector("span").textContent = msg;
+    const b = t.querySelector("button"); b.hidden = !onUndo; undoFn = onUndo || null;
+    t.hidden = false; clearTimeout(tT); tT = setTimeout(() => { t.hidden = true; undoFn = null; }, 6000);
+  }
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#k-toast button")) { const f = undoFn; undoFn = null; $("k-toast").hidden = true; if (f) f(); }
+  });
+
+  // Segmented control: <div class="k-seg"><span class="thumb"></span><button data-view="a">…</button>…</div>
+  function seg(el, onChange) {
+    const btns = [...el.querySelectorAll("button[data-view]")], th = el.querySelector(".thumb");
+    th.style.width = "calc((100% - 8px) / " + btns.length + ")";
+    const set = (v) => { btns.forEach((b, i) => { const on = b.dataset.view === v; b.setAttribute("aria-selected", on); if (on) th.style.transform = "translateX(" + i * 100 + "%)"; }); onChange(v); };
+    btns.forEach((b) => b.addEventListener("click", () => set(b.dataset.view)));
+    return set;
+  }
+
+  // Backup to a file / restore from it (moves your data to another phone or browser).
+  function backup(filename, data) {
+    const blob = new Blob([JSON.stringify({ kit: 1, saved: new Date().toISOString(), data }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function restore(file) {
+    return file.text().then((t) => { const j = JSON.parse(t); if (!j || j.kit !== 1 || !j.data) throw new Error("not a backup"); return j.data; });
+  }
+
+  // Install to the home screen.
+  const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  let deferred = null; const listeners = [];
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; listeners.forEach((f) => f()); });
+  function install() {
+    if (deferred) { deferred.prompt(); return deferred.userChoice.then((c) => { deferred = null; listeners.forEach((f) => f()); return c.outcome; }); }
+    return Promise.resolve(ios() ? "ios" : "manual");
+  }
+  const installState = () => standalone() ? "installed" : deferred ? "prompt" : ios() ? "ios" : "manual";
+  const onInstallChange = (f) => listeners.push(f);
+
+  // Offline: register the tool's own service worker (sw.js beside the page). Skipped on file:// and in sandboxes.
+  function offline() {
+    if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+
+  return { $, pad, iso, today, dobj, addDays, nice, money, esc, store, toast, seg, backup, restore, install, installState, onInstallChange, standalone, ios, offline };
+})();
+
+</script>
+<script>
+/* The Consignment Clerk engine (Jonathan Gatz, Episode 56). Pure functions: no page, no storage, no clock.
+   Money is whole cents. A consignor's share is "the consignor gets this percent", kept in hundredths of a percent.
+   Dates are real calendar dates kept as "YYYY-MM-DD"; a statement month is "YYYY-MM". */
+(function (root) {
+  "use strict";
+  const pad = (n) => String(n).padStart(2, "0");
+
+  // A date is real only if it survives a round trip (2026-02-30 would roll into March, so it is refused).
+  function parseDate(s) {
+    if (typeof s !== "string") return null;
+    s = s.trim();
+    let y, m, d, k;
+    if ((k = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s))) { y = +k[1]; m = +k[2]; d = +k[3]; }
+    else if ((k = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) { m = +k[1]; d = +k[2]; y = +k[3]; }
+    else return null;
+    const t = new Date(Date.UTC(y, m - 1, d));
+    if (t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return null;
+    return y + "-" + pad(m) + "-" + pad(d);
+  }
+  const dayNum = (iso) => { const [y, m, d] = iso.split("-").map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
+  const addDays = (iso, n) => { const t = new Date((dayNum(iso) + n) * 86400000); return t.getUTCFullYear() + "-" + pad(t.getUTCMonth() + 1) + "-" + pad(t.getUTCDate()); };
+  const weekday = (iso) => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date(dayNum(iso) * 86400000).getUTCDay()];
+  const monthOf = (iso) => iso.slice(0, 7);
+  const nextMonth = (ym) => { let [y, m] = ym.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } return y + "-" + pad(m); };
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const monthName = (ym) => MONTHS[Number(ym.slice(5, 7)) - 1];
+
+  // "$1,234.50" / "95" / "72.5" -> cents. Anything finer than a cent, or not a number, is refused.
+  function parseMoney(v) {
+    if (typeof v === "number") v = String(v);
+    if (typeof v !== "string") return null;
+    const s = v.trim().replace(/^\$/, "").replace(/,/g, "");
+    const k = /^(\d+)(?:\.(\d{1,2}))?$/.exec(s);
+    if (!k) return null;
+    return Number(k[1]) * 100 + Number((k[2] || "").padEnd(2, "0"));
+  }
+  const money = (c) => "$" + (Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const d2 = (c) => (c / 100).toFixed(2);
+
+  // The consignor's share: "40", "40%", "37.5" -> hundredths of a percent (4000, 3750).
+  // "40/60" is refused on purpose: it doesn't say which side is the consignor's.
+  function parseShare(v) {
+    if (typeof v === "number") v = String(v);
+    if (typeof v !== "string") return { ok: false, why: "no share" };
+    const s = v.trim().replace(/%$/, "").trim();
+    if (/[\/:-]/.test(s)) return { ok: false, why: `"${v.trim()}" has two numbers. Enter only the consignor's share, like 40` };
+    const k = /^(\d{1,3})(?:\.(\d{1,2}))?$/.exec(s);
+    if (!k) return { ok: false, why: `"${v.trim()}" isn't a percent` };
+    const bp = Number(k[1]) * 100 + Number((k[2] || "").padEnd(2, "0"));
+    if (bp > 10000) return { ok: false, why: "a share can't be more than 100%" };
+    return { ok: true, bp };
+  }
+  const pct = (bp) => (bp % 100 === 0 ? String(bp / 100) : (bp / 100).toFixed(bp % 10 === 0 ? 1 : 2)) + "%";
+  // Consignor's cut of an amount, in whole cents, half a cent rounds up.
+  const cut = (cents, bp) => Math.floor((cents * bp + 5000) / 10000);
+
+  // Month-by-month statements for one consignor through a given month.
+  // A sale counts in the month it sold. A refund comes off the month it HAPPENED, never the month of the sale
+  // (that month may already be paid). If refunds beat sales, the difference carries into next month: no minus signs.
+  function statements(c, items, through) {
+    const mine = items.filter((i) => i.consignor === c.id);
+    const evs = [];
+    for (const i of mine) {
+      if (i.sold) evs.push({ m: monthOf(i.sold), kind: "sale", item: i, cents: cut(i.price, c.bp), price: i.price });
+      if (i.sold && i.refunded) evs.push({ m: monthOf(i.refunded), kind: "refund", item: i, cents: cut(i.price, c.bp), price: i.price });
+    }
+    if (!evs.length) return [];
+    let m = evs.map((e) => e.m).sort()[0];
+    const out = []; let carry = 0;
+    while (m <= through) {
+      const sales = evs.filter((e) => e.m === m && e.kind === "sale");
+      const refunds = evs.filter((e) => e.m === m && e.kind === "refund");
+      const salesTotal = sales.reduce((a, e) => a + e.price, 0);
+      const earned = sales.reduce((a, e) => a + e.cents, 0) - refunds.reduce((a, e) => a + e.cents, 0);
+      const carryIn = carry;
+      const net = earned + carryIn;
+      const owed = Math.max(0, net);
+      carry = Math.min(0, net);
+      out.push({ consignor: c.id, month: m, sales, refunds, salesTotal, earned, carryIn, owed, carryOut: carry });
+      m = nextMonth(m);
+    }
+    return out;
+  }
+
+  // One line of arithmetic for a statement.
+  function mathLine(st, c) {
+    const parts = [`${d2(st.salesTotal)} sold × ${pct(c.bp)} = ${d2(st.sales.reduce((a, e) => a + e.cents, 0))}`];
+    for (const r of st.refunds) parts.push(`− ${d2(r.cents)} refund`);
+    if (st.carryIn) parts.push(`− ${d2(-st.carryIn)} carried in`);
+    if (parts.length === 1 && !st.carryOut) return parts[0] + " owed";
+    let tail = st.owed > 0 ? `= ${d2(st.owed)} owed` : "= 0.00 owed";
+    if (st.carryOut) tail += `, ${d2(-st.carryOut)} carried into ${monthName(nextMonth(st.month))}`;
+    return parts.join(" ") + " " + tail;
+  }
+
+  // Payout day: last month's statements (and any older unpaid ones), what's past contract, what ends this week.
+  function payday(consignors, items, payouts, today) {
+    const last = monthOf(addDays(today.slice(0, 8) + "01", -1));
+    const toPay = [], carried = [], twice = [];
+    let total = 0;
+    for (const c of consignors) {
+      for (const st of statements(c, items, last)) {
+        const paidRows = payouts.filter((p) => p.consignor === c.id && p.month === st.month);
+        if (paidRows.length > 1) twice.push({ consignor: c, month: st.month, rows: paidRows });
+        if (st.month === last && st.carryOut) carried.push({ consignor: c, st });
+        if (st.owed > 0 && paidRows.length === 0) { toPay.push({ consignor: c, st, line: mathLine(st, c) }); total += st.owed; }
+      }
+    }
+    toPay.sort((a, b) => (a.st.month < b.st.month ? -1 : a.st.month > b.st.month ? 1 : b.st.owed - a.st.owed));
+    const weekEnd = addDays(today, 6), pastContract = [], endingThisWeek = [];
+    for (const i of items) {
+      if (i.sold || i.pickedUp) continue;
+      const c = consignors.find((x) => x.id === i.consignor); if (!c) continue;
+      const ends = addDays(i.in, c.days);
+      if (ends < today) pastContract.push({ item: i, consignor: c, ends });
+      else if (ends <= weekEnd) endingThisWeek.push({ item: i, consignor: c, ends });
+    }
+    pastContract.sort((a, b) => (a.ends < b.ends ? -1 : 1)); endingThisWeek.sort((a, b) => (a.ends < b.ends ? -1 : 1));
+    return { month: last, toPay, total, checks: toPay.length, carried, twice, pastContract, endingThisWeek };
+  }
+
+  function cells(line) {
+    if (line.includes("\t")) return line.split("\t").map((x) => x.trim());
+    const out = []; let cur = "", q = false;
+    for (const ch of line) {
+      if (ch === '"') q = !q;
+      else if (ch === "," && !q) { out.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    out.push(cur.trim()); return out;
+  }
+  // Import a pasted item list (tag, consignor name, item, price, date in, date sold).
+  // A row that can't be read is set aside and counted, never guessed.
+  function parseRows(text, consignors) {
+    const items = [], setAside = [];
+    String(text || "").split(/\r?\n/).forEach((line, i) => {
+      if (!line.trim()) return;
+      const f = cells(line);
+      if (i === 0 && /tag/i.test(f[0] || "")) return;
+      const row = i + 1;
+      if (f.length < 5) { setAside.push({ row, line, reason: "not enough columns" }); return; }
+      const [tag, who, item, priceRaw, inRaw, soldRaw] = f;
+      const c = consignors.find((x) => x.name.toLowerCase() === (who || "").toLowerCase());
+      const price = parseMoney(priceRaw), dIn = parseDate(inRaw), sold = soldRaw ? parseDate(soldRaw) : null;
+      if (!c) { setAside.push({ row, line, reason: `no consignor named "${who}"` }); return; }
+      if (price === null) { setAside.push({ row, line, reason: `price "${priceRaw}" isn't an amount` }); return; }
+      if (!dIn) { setAside.push({ row, line, reason: `"${inRaw}" isn't a real date` }); return; }
+      if (soldRaw && !sold) { setAside.push({ row, line, reason: `"${soldRaw}" isn't a real date` }); return; }
+      items.push({ tag, consignor: c.id, item: item || "", price, in: dIn, sold, refunded: null, pickedUp: false });
+    });
+    return { items, setAside };
+  }
+
+  const api = { parseDate, parseMoney, parseShare, money, pct, cut, addDays, weekday, monthOf, monthName, nextMonth, statements, mathLine, payday, parseRows };
+  if (typeof module !== "undefined" && module.exports) module.exports = api; else root.ClerkEngine = api;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script>
+{
+const K=window.Kit,E=window.ClerkEngine,$=K.$,esc=K.esc,money=E.money;
+const DB=K.store('consignclerk.v1');
+const SAMPLE={"shop":"Thimbleberry Consignment","today":"2026-11-02","consignors":[{"id":"C1","name":"Verity Lamb","bp":4000,"days":90},{"id":"C2","name":"Dorian Trevino","bp":5000,"days":90},{"id":"C3","name":"Tansy Mireles","bp":5000,"days":90},{"id":"C4","name":"Imogen Hartwell","bp":6000,"days":90},{"id":"C5","name":"Casper Hult","bp":4000,"days":90},{"id":"C6","name":"Petra Lindegaard","bp":5000,"days":90}],"items":[{"tag":"T-1041","consignor":"C1","item":"Wool coat, charcoal","price":18500,"in":"2026-09-03","sold":"2026-10-09","refunded":null,"pickedUp":false},{"tag":"T-1058","consignor":"C1","item":"Leather tote","price":10250,"in":"2026-09-17","sold":"2026-10-22","refunded":null,"pickedUp":false},{"tag":"T-1062","consignor":"C1","item":"Silk scarf set","price":3800,"in":"2026-09-17","sold":null,"refunded":null,"pickedUp":false},{"tag":"T-0977","consignor":"C2","item":"Brass floor lamp","price":6400,"in":"2026-08-20","sold":"2026-10-03","refunded":null,"pickedUp":false},{"tag":"T-0983","consignor":"C2","item":"Oak side chair","price":14000,"in":"2026-08-20","sold":"2026-10-27","refunded":null,"pickedUp":false},{"tag":"T-0990","consignor":"C3","item":"Denim jacket","price":7200,"in":"2026-08-24","sold":"2026-09-14","refunded":"2026-10-06","pickedUp":false},{"tag":"T-0991","consignor":"C3","item":"Knit beanie","price":2400,"in":"2026-08-24","sold":"2026-10-20","refunded":null,"pickedUp":false},{"tag":"T-0912","consignor":"C4","item":"Linen wrap dress","price":9500,"in":"2026-07-20","sold":"2026-10-15","refunded":null,"pickedUp":false},{"tag":"T-0913","consignor":"C4","item":"Beveled brass mirror","price":12000,"in":"2026-07-22","sold":null,"refunded":null,"pickedUp":false},{"tag":"T-1003","consignor":"C5","item":"Leather work boots","price":8000,"in":"2026-09-01","sold":"2026-10-11","refunded":null,"pickedUp":false},{"tag":"T-0948","consignor":"C6","item":"Cast-iron skillet set","price":5500,"in":"2026-08-06","sold":null,"refunded":null,"pickedUp":false},{"tag":"T-0950","consignor":"C6","item":"Quilted throw","price":4200,"in":"2026-08-06","sold":"2026-09-05","refunded":null,"pickedUp":false}],"payouts":[{"consignor":"C3","month":"2026-09","cents":3600,"date":"2026-10-01"},{"consignor":"C6","month":"2026-09","cents":2100,"date":"2026-10-01"}]};
+let S,view='board',open=null,armed=0;
+const fresh=()=>({consignors:[],items:[],payouts:[],seq:0,sample:false,setAside:[]});
+function seed(){S=fresh();S.sample=true;S.today=SAMPLE.today;S.consignors=JSON.parse(JSON.stringify(SAMPLE.consignors));S.items=JSON.parse(JSON.stringify(SAMPLE.items));S.payouts=JSON.parse(JSON.stringify(SAMPLE.payouts));S.seq=100;}
+const save=()=>DB.save(S);
+const snap=()=>{const u=JSON.stringify(S);return()=>{S=JSON.parse(u);save();render()}};
+const today=()=>S.sample?S.today:K.today();
+const dt=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+const nice=iso=>dt(iso).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+const longDay=iso=>dt(iso).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const cById=id=>S.consignors.find(c=>c.id===id);
+const key=(c,m)=>c+'|'+m;
+
+function renderBoard(){
+ const t=today(),P=E.payday(S.consignors,S.items,S.payouts,t);
+ $('ktotlab').textContent='To pay out for '+E.monthName(P.month);$('ktotal').textContent=money(P.total);$('kchecks').textContent=String(P.checks);
+ let h='';
+ if(P.toPay.length){h+=P.toPay.map(x=>{const k=key(x.consignor.id,x.st.month),old=x.st.month!==P.month;
+  return `<button class="ob-row" data-open="${k}" aria-expanded="${open===k}"><span class="ob-date${old?' late':''}"><small>${E.monthName(x.st.month).slice(0,3)}</small><b class="m">${x.st.sales.length}</b><small>sold</small></span><span class="ob-who"><b>${esc(x.consignor.name)}<span class="cc-share">${E.pct(x.consignor.bp)}</span></b><span>${old?'Never paid, '+E.monthName(x.st.month):x.st.sales.map(s=>esc(s.item.item)).join(', ')}</span></span><span class="ob-amt">${money(x.st.owed)}<small>owed</small></span></button>`+(open===k?`<div class="ob-detail" id="d-${x.consignor.id}-${x.st.month}"><div class="ob-math">${esc(x.line)}</div><div class="ob-acts"><button class="k-btn" data-paid="${k}">Mark ${money(x.st.owed)} paid</button></div></div>`:'')}).join('')}
+ else h=`<div class="k-empty"><p>No checks to write for ${E.monthName(P.month)}.</p>${S.consignors.length?'':'<button class="k-btn" data-go="setup">Add your first consignor</button>'}</div>`;
+ $('board').innerHTML=h;$('nchk').textContent=P.checks?P.checks+' to write':'';
+ let n='';
+ if(P.carried.length)n+=`<div class="ob-flag"><b>Carried into ${E.monthName(E.nextMonth(P.month))}:</b> ${P.carried.map(x=>esc(x.consignor.name)+' '+money(-x.st.carryOut)).join(', ')}. Refunds beat sales, so nothing is owed this month and the difference comes off next month.<div class="ob-math" style="margin:8px 0 0">${P.carried.map(x=>esc(E.mathLine(x.st,x.consignor))).join('<br>')}</div></div>`;
+ if(P.twice.length)n+=`<div class="ob-flag" style="background:rgba(255,120,100,.16)"><b>Paid twice:</b> ${P.twice.map(x=>esc(x.consignor.name)+', '+E.monthName(x.month)).join('; ')}. Check the checkbook.</div>`;
+ if(P.pastContract.length)n+=`<div class="ob-flag"><b>${P.pastContract.length} past contract.</b> ${P.pastContract.map(x=>esc(x.item.item)+' ('+esc(x.consignor.name)+', ended '+nice(x.ends)+')').join('; ')}. Call: pick it up or mark it down.</div>`;
+ if(P.endingThisWeek.length)n+=`<div class="ob-flag" style="background:var(--card2)"><b>Contract ends this week:</b> ${P.endingThisWeek.map(x=>esc(x.item.item)+' ('+esc(x.consignor.name)+', '+longDay(x.ends)+')').join('; ')}.</div>`;
+ if(S.setAside.length)n+=`<div class="ob-flag"><b>${S.setAside.length} row${S.setAside.length>1?'s':''} set aside</b> from your last import (not guessed at):<ul class="ob-aside" style="margin:6px 0 0;padding-left:18px">${S.setAside.map(r=>`<li>Row ${r.row}: ${esc(r.reason)}</li>`).join('')}</ul><button class="k-link" data-clearaside="1" style="margin-top:6px">Clear this list</button></div>`;
+ $('notices').innerHTML=n;$('notices').hidden=!n;
+ $('status').innerHTML=P.checks?`${P.checks} check${P.checks>1?'s':''} for ${E.monthName(P.month)}<b>${money(P.total)}</b>`:`Nothing owed for ${E.monthName(P.month)}<b>—</b>`;
+}
+function renderItems(){
+ $('icons').innerHTML=S.consignors.map(c=>`<option value="${c.id}">${esc(c.name)} (gets ${E.pct(c.bp)})</option>`).join('')||'<option value="">Add a consignor in Setup first</option>';
+ const fl=S.items.filter(i=>!i.sold&&!i.pickedUp),so=S.items.filter(i=>i.sold).sort((a,b)=>a.sold<b.sold?1:-1);
+ $('nfloor').textContent=fl.length?fl.length+' items':'';
+ const who=i=>{const c=cById(i.consignor);return c?esc(c.name):'?'};
+ $('floor').innerHTML=fl.map(i=>`<div class="cc-item"><div><b>${esc(i.item)} · ${money(i.price)}</b><span>${esc(i.tag)} · ${who(i)} · in ${nice(i.in)}</span></div><div class="ob-acts"><button class="k-ghost" data-sell="${esc(i.tag)}">Sold</button><button class="k-ghost" data-pick="${esc(i.tag)}">Picked up</button></div></div>`).join('')||'<p class="k-hint">Nothing on the floor.</p>';
+ $('sold').innerHTML=so.map(i=>`<div class="cc-item"><div><b>${esc(i.item)} · ${money(i.price)}</b><span>${esc(i.tag)} · ${who(i)} · sold ${nice(i.sold)}${i.refunded?' · refunded '+nice(i.refunded):''}</span></div><div class="ob-acts">${i.refunded?'':`<button class="k-ghost" data-refund="${esc(i.tag)}">Refund</button>`}</div></div>`).join('')||'<p class="k-hint">No sales yet.</p>';
+}
+function renderSetup(){
+ $('clist').innerHTML=S.consignors.map(c=>`<div class="cc-item"><div><b>${esc(c.name)}</b><span>Consignor gets ${E.pct(c.bp)} · ${c.days}-day contract</span></div></div>`).join('')||'<p class="k-hint">No consignors yet.</p>';
+ const st=K.installState();$('install').hidden=st==='installed';
+ $('installtxt').textContent=st==='installed'?'Installed. Open it from your home screen.':st==='ios'?'On iPhone: tap Share, then "Add to Home Screen". It works with no signal.':'Open it from your home screen like an app. It works with no signal.';
+}
+function render(){
+ $('sample').hidden=!S.sample;$('dlab').textContent=S.sample?nice(today()):'Today';
+ $('v-board').hidden=view!=='board';$('v-items').hidden=view!=='items';$('v-setup').hidden=view!=='setup';
+ renderBoard();renderItems();renderSetup();
+}
+const setView=K.seg($('seg'),v=>{view=v;render()});
+
+$('iform').addEventListener('submit',e=>{e.preventDefault();
+ const c=cById($('icons').value),price=E.parseMoney($('iprice').value),din=E.parseDate($('iin').value||today()),tag=$('itag').value.trim()||('T-'+(++S.seq));
+ const err=!c?'Add a consignor in Setup first.':!$('iname').value.trim()?'What is the item?':price===null?'Price should be an amount, like 185 or 102.50.':!din?'Pick the date in from the calendar.':S.items.some(i=>i.tag===tag)?'That tag is already used.':'';
+ if(err){$('ierr').textContent=err;return}
+ const u=snap();S.items.push({tag,consignor:c.id,item:$('iname').value.trim(),price,in:din,sold:null,refunded:null,pickedUp:false});save();
+ ['itag','iprice','iname','iin'].forEach(id=>$(id).value='');$('ierr').textContent='';render();K.toast('Item added for '+c.name,u)});
+$('cform').addEventListener('submit',e=>{e.preventDefault();
+ const name=$('cname').value.trim(),sh=E.parseShare($('cshare').value),days=$('cdays').value.trim()?parseInt($('cdays').value,10):90;
+ const err=!name?'Who is the consignor?':!sh.ok?sh.why:!(days>0&&days<1000)?'Contract days should be a number, like 90.':'';
+ if(err){$('cerr').textContent=err;return}
+ const u=snap();S.consignors.push({id:'c'+(++S.seq)+'-'+Date.now().toString(36),name,bp:sh.bp,days});save();
+ ['cname','cshare','cdays'].forEach(id=>$(id).value='');$('cerr').textContent='';render();K.toast(name+' added (gets '+E.pct(sh.bp)+')',u)});
+$('newbtn').addEventListener('click',()=>{setView('items');$('iname').focus()});
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-open],[data-paid],[data-sell],[data-pick],[data-refund],[data-go],[data-clearaside]');if(!t)return;
+ if(t.dataset.open){open=open===t.dataset.open?null:t.dataset.open;renderBoard();return}
+ if(t.dataset.go){setView(t.dataset.go);return}
+ const u=snap();
+ if(t.dataset.clearaside){S.setAside=[];save();renderBoard();K.toast('List cleared',u);return}
+ if(t.dataset.paid){const [c,m]=t.dataset.paid.split('|');const st=E.statements(cById(c),S.items,m).find(x=>x.month===m);S.payouts.push({consignor:c,month:m,cents:st.owed,date:today()});open=null;save();render();K.toast(cById(c).name+' paid '+money(st.owed),u);return}
+ const it=S.items.find(i=>i.tag===(t.dataset.sell||t.dataset.pick||t.dataset.refund));if(!it)return;
+ if(t.dataset.sell){it.sold=today();K.toast(it.item+' sold',u)}
+ if(t.dataset.pick){it.pickedUp=true;K.toast(it.item+' picked up',u)}
+ if(t.dataset.refund){it.refunded=today();K.toast(it.item+' refunded: comes off '+E.monthName(E.monthOf(today())),u)}
+ save();render()});
+
+$('imp').addEventListener('submit',e=>{e.preventDefault();const r=E.parseRows($('itext').value,S.consignors);
+ if(!r.items.length&&!r.setAside.length){$('iout').textContent='Paste at least one row.';return}
+ const u=snap();r.items.forEach(i=>{if(!i.tag||S.items.some(x=>x.tag===i.tag))i.tag='T-'+(++S.seq);S.items.push(i)});S.setAside=r.setAside;save();
+ $('iout').textContent=r.items.length+' added'+(r.setAside.length?', '+r.setAside.length+' set aside (see the Payout view)':'')+'.';$('itext').value='';render();K.toast(r.items.length+' items added',u)});
+$('mine').addEventListener('click',()=>{const u=snap();S=fresh();save();open=null;render();K.toast('Sample cleared. Add your first consignor in Setup.',u)});
+$('bk').addEventListener('click',()=>K.backup('consignment-clerk-'+K.today()+'.json',S));
+$('rs').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;K.restore(f).then(d=>{if(!Array.isArray(d.items)||!Array.isArray(d.consignors))throw 0;const u=snap();S=Object.assign(fresh(),d);save();render();$('dataq').textContent='Restored '+S.consignors.length+' consignors and '+S.items.length+' items.';K.toast('Backup restored',u)}).catch(()=>{$('dataq').textContent="That file isn't a Consignment Clerk backup."});e.target.value=''});
+$('erase').addEventListener('click',()=>{armed++;
+ if(armed===1){$('erase').textContent='Tap again to erase';$('dataq').textContent='This removes every consignor, item and payout on this device. Tap again to confirm.';setTimeout(()=>{if(armed===1){armed=0;$('erase').textContent='Erase everything';$('dataq').textContent=''}},5000);return}
+ if(armed===2){$('erase').textContent='Yes, erase everything';$('dataq').textContent='Last check: this cannot be undone unless you saved a backup.';return}
+ armed=0;DB.clear();S=fresh();save();$('erase').textContent='Erase everything';$('dataq').textContent='Erased.';render()});
+$('install').addEventListener('click',()=>K.install().then(()=>render()));K.onInstallChange(render);
+
+S=DB.load();if(!S||!Array.isArray(S.items))seed();
+render();K.offline();
+window.CC={state:()=>S,render,setView,open:k=>{open=k;renderBoard()}};
+}
+
+</script>
+<script data-goatcounter="https://classagatz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+{
+"shop": "Thimbleberry Consignment",
+"today": "2026-11-02",
+"consignors": [
+{
+"id": "C1",
+"name": "Verity Lamb",
+"bp": 4000,
+"days": 90
+},
+{
+"id": "C2",
+"name": "Dorian Trevino",
+"bp": 5000,
+"days": 90
+},
+{
+"id": "C3",
+"name": "Tansy Mireles",
+"bp": 5000,
+"days": 90
+},
+{
+"id": "C4",
+"name": "Imogen Hartwell",
+"bp": 6000,
+"days": 90
+},
+{
+"id": "C5",
+"name": "Casper Hult",
+"bp": 4000,
+"days": 90
+},
+{
+"id": "C6",
+"name": "Petra Lindegaard",
+"bp": 5000,
+"days": 90
+}
+],
+"items": [
+{
+"tag": "T-1041",
+"consignor": "C1",
+"item": "Wool coat, charcoal",
+"price": 18500,
+"in": "2026-09-03",
+"sold": "2026-10-09",
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-1058",
+"consignor": "C1",
+"item": "Leather tote",
+"price": 10250,
+"in": "2026-09-17",
+"sold": "2026-10-22",
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-1062",
+"consignor": "C1",
+"item": "Silk scarf set",
+"price": 3800,
+"in": "2026-09-17",
+"sold": null,
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-0977",
+"consignor": "C2",
+"item": "Brass floor lamp",
+"price": 6400,
+"in": "2026-08-20",
+"sold": "2026-10-03",
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-0983",
+"consignor": "C2",
+"item": "Oak side chair",
+"price": 14000,
+"in": "2026-08-20",
+"sold": "2026-10-27",
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-0990",
+"consignor": "C3",
+"item": "Denim jacket",
+"price": 7200,
+"in": "2026-08-24",
+"sold": "2026-09-14",
+"refunded": "2026-10-06",
+"pickedUp": false
+},
+{
+"tag": "T-0991",
+"consignor": "C3",
+"item": "Knit beanie",
+"price": 2400,
+"in": "2026-08-24",
+"sold": "2026-10-20",
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-0912",
+"consignor": "C4",
+"item": "Linen wrap dress",
+"price": 9500,
+"in": "2026-07-20",
+"sold": "2026-10-15",
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-0913",
+"consignor": "C4",
+"item": "Beveled brass mirror",
+"price": 12000,
+"in": "2026-07-22",
+"sold": null,
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-1003",
+"consignor": "C5",
+"item": "Leather work boots",
+"price": 8000,
+"in": "2026-09-01",
+"sold": "2026-10-11",
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-0948",
+"consignor": "C6",
+"item": "Cast-iron skillet set",
+"price": 5500,
+"in": "2026-08-06",
+"sold": null,
+"refunded": null,
+"pickedUp": false
+},
+{
+"tag": "T-0950",
+"consignor": "C6",
+"item": "Quilted throw",
+"price": 4200,
+"in": "2026-08-06",
+"sold": "2026-09-05",
+"refunded": null,
+"pickedUp": false
+}
+],
+"payouts": [
+{
+"consignor": "C3",
+"month": "2026-09",
+"cents": 3600,
+"date": "2026-10-01"
+},
+{
+"consignor": "C6",
+"month": "2026-09",
+"cents": 2100,
+"date": "2026-10-01"
+}
+]
+}

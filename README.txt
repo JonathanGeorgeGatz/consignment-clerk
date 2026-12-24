@@ -1,47 +1,18 @@
-THE CONSIGNMENT CLERK — free giveaway from "Build It With AI" (Episode 56)
+The Consignment Clerk has a new version (Dec 2026). See README.md and https://jonathangeorgegatz.github.io/consignment-clerk/
 
-Half the money in a consignment shop's register belongs to other people. This tool recomputes
-every consignor's monthly statement from the register's own sales export — at each person's
-contract split — and holds it against the payout ledger, both directions: what should not have
-gone out, and what your consignors are still owed.
+# The Consignment Clerk
 
-WHAT'S IN THIS FOLDER
-- tool.html .............. the tool. One file. Open it in any browser. No internet, no
-                           account, nothing you load leaves your machine.
-- index.html ............. the landing page for the tool.
-- sample/consignors.csv .. the episode's sample consignor list (Thimbleberry Consignment —
-                           fictional, like everyone in it)
-- sample/sales.csv ....... the sample register export (sales and refunds)
-- sample/payouts.csv ..... the sample payout ledger
-- sample/wrecked_payouts.csv  a deliberately mangled ledger — feed it in and watch the page
-                           refuse to judge it (DO NOT TRUST THIS AUDIT)
-- PROMPTS.txt ............ the exact three prompts from the episode, word for word
-- prompts.html ........... the same prompts with copy buttons
-- SPEC.md ................ the written contract both implementations follow, tie-breaks and all
-- engine.js .............. the shipped engine (the same code that is inside tool.html)
-- checker.py ............. the independent second implementation (Python) used to verify the
-                           tool — run: python3 checker.py consignors.csv sales.csv payouts.csv
-- engine_v1.js / v1.html . the first build, kept verbatim, bugs and all (it rewrites history)
-- engine_v2.js / v2.html . the second build, kept verbatim (it invents crimes)
+Free tool from Episode 56 on Jonathan Gatz's YouTube channel.
 
-HOW TO USE IT ON YOUR OWN SHOP
-1. Open tool.html. Click "Try the sample shop" to see a full run.
-2. Export three CSVs from your consignment software and match the column names:
-   consignors: Consignor, Name, Split, Signed, Status   (Split = the consignor's percent)
-   sales:      Date, Sale, Tag, Item, Consignor, Price, Type   (Type = sale or refund)
-   payouts:    Payout, Date, Consignor, Period, Amount, Method (Period = YYYY-MM)
-3. Load all three, pick your due window, slack and small-stuff floor, and read the two
-   columns separately: the leak is yours; the owed shelf is theirs.
+**Open it:** https://jonathangeorgegatz.github.io/consignment-clerk/
 
-If your software names its columns differently, hand your export and PROMPTS.txt's first
-prompt to an AI assistant and tell it what your software calls things.
+Consignor payouts for a small consignment or resale shop. Each consignor's share lives on their contract ("consignor gets 40%"),
+every monthly check shows its math in one line, refunds come off the month they happen (a paid month never changes), refunds that
+beat sales carry into next month instead of going negative, and items past their contract date are flagged for a call. Install it
+to your home screen; it works offline and saves everything on your device only. Built with the same App Kit as the other free tools.
 
-HONEST LIMITS
-- It audits payouts against sales at the contract split. It doesn't know about special deals,
-  markdown schedules that change a split mid-month, or cash handshakes — those live on paper.
-- A finding is a line to check against the paper, not an accusation. Exports get mangled;
-  that is exactly why the page refuses rows out loud instead of guessing.
-- The sample shop is fictional. Any resemblance is coincidence.
+**Build it yourself:** [build.html](build.html) has the five prompts, what you should see after each, and the wrong turns.
 
-Found a bug? Ask the AI to fix it — and make it show you the fix the way the episode does:
-prove it on the numbers, not with reassurance.
+Files: `index.html` (the app, one file) · `engine.js` (the money rules) · `test.js` (22 checks: `node test.js`) ·
+`draft1_FIRST_BUILD_NOT_THE_TOOL.html` (the first draft from the video, wrong on purpose) · `engine_v0_first_version.js`
+(the engine before the carry fix: `node test.js engine_v0_first_version.js` fails one check) · `sample.json` (the made-up sample shop).

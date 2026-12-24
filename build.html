@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Build the Consignment Clerk yourself · every prompt, in order</title>
+<meta name="claude:search" content="A build-along guide with five copyable AI prompts that build a consignment payout app (consignor shares, monthly statements, refunds, contract dates), each with a checkpoint of what you should see and the common wrong turn. Teal step cards with copy buttons.">
+<meta name="description" content="Build-along pack for Episode 56 on Jonathan Gatz's YouTube channel: the five prompts that build the Consignment Clerk payout app, what you should see after each, and the wrong turns to watch for.">
+<link rel="icon" href="icon-192.png" type="image/png"><link rel="canonical" href="https://jonathangeorgegatz.github.io/consignment-clerk/build.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Jonathan Gatz"><meta property="og:title" content="Build the Consignment Clerk yourself: every prompt, in order">
+<meta property="og:description" content="Five prompts, what you should see after each, and the wrong turns. Episode 56 on Jonathan Gatz's YouTube channel.">
+<meta property="og:url" content="https://jonathangeorgegatz.github.io/consignment-clerk/build.html"><meta property="og:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="The Consignment Clerk build-along pack">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Build the Consignment Clerk yourself"><meta name="twitter:description" content="Five prompts, in order, with checkpoints."><meta name="twitter:image" content="https://jonathangeorgegatz.github.io/consignment-clerk/og.png">
+<style>/* Jonathan Gatz free tools · App Kit v1 (12-20). Shared look for every rebuilt tool.
+   A tool sets only --acc / --acc-ink (+ optional --tint-a/--tint-b) on :root. Light + dark follow the device. */
+:root{color-scheme:light dark;
+ --acc:#ff7a59;--acc-ink:#2a0b18;--tint-a:#5a1630;--tint-b:#3d0e22;
+ --bg:#1f0811;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--field:rgba(0,0,0,.25);--line:rgba(255,255,255,.1);
+ --ink:#fff4f6;--mute:rgba(255,236,241,.62);--ok:#7ee2ae;--warn-bg:rgba(255,160,110,.12);--warn-ink:#ffd2bf;--paper:#fffaf4;--paper2:#ffece3;--paper-ink:#2a0b18;
+ --bar:rgba(25,6,13,.82);--shadow:0 10px 30px rgba(0,0,0,.28);--r:22px;
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI",Inter,Roboto,system-ui,sans-serif;
+ --fd:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,Roboto,system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root{
+ --bg:#fbf4f5;--card:#ffffff;--card2:rgba(42,11,24,.06);--field:rgba(42,11,24,.04);--line:rgba(42,11,24,.1);
+ --ink:#2a0b18;--mute:rgba(42,11,24,.58);--ok:#16a066;--warn-bg:#fff0e8;--warn-ink:#9a3b14;--bar:rgba(251,244,245,.86);--paper:#fff0ea;--paper2:#ffe2d4;--shadow:0 10px 30px rgba(90,22,48,.12);
+ --tint-a:#ffd9e2;--tint-b:#ffe9ee}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(120% 60% at 85% -10%,var(--tint-a) 0%,transparent 60%),radial-gradient(90% 50% at -10% 10%,var(--tint-b) 0%,transparent 55%),var(--bg);background-attachment:fixed;color:var(--ink);font:16px/1.45 var(--f);overflow-x:clip;letter-spacing:-.006em}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:12px}
+/* header */
+.k-head .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:calc(env(safe-area-inset-top,0px) + 14px) 14px;flex-wrap:wrap}
+.k-back{display:inline-flex;align-items:center;gap:2px;font-weight:600;font-size:15px;color:var(--acc);text-decoration:none;min-height:32px}
+.k-title{margin:2px 0 0;font:800 clamp(34px,7vw,52px)/1.02 var(--fd);letter-spacing:-.035em}
+.k-pill{position:relative;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 16px;border-radius:999px;background:var(--card2);font-weight:600;font-size:15px}
+.k-pill input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+/* segmented control */
+.k-seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:14px;padding:4px;max-width:420px;margin-bottom:18px}
+.k-seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;background:var(--ink);border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.k-seg button{position:relative;z-index:1;height:38px;font-weight:600;font-size:15px;color:var(--mute)}
+.k-seg button[aria-selected=true]{color:var(--bg)}
+/* layout */
+.k-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+@media(max-width:800px){.k-grid{grid-template-columns:minmax(0,1fr)}}
+.k-col{display:grid;gap:16px}
+.k-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+@media (prefers-color-scheme:dark){.k-card{box-shadow:none;backdrop-filter:blur(20px)}}
+.k-ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.k-ch h2{margin:0;font:700 19px/1.2 var(--fd);letter-spacing:-.02em}
+.k-hint{font-size:14px;color:var(--mute)}
+.k-banner{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:16px;padding:12px 14px;margin-bottom:16px;font-size:15px}
+/* inputs */
+.k-money{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k-field{display:block;background:var(--field);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.k-field>span{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.k-field div{display:flex;align-items:baseline;gap:2px}
+.k-field b{font-weight:700;font-size:24px;color:var(--mute)}
+.k-field input{width:100%;border:0;background:none;font-weight:700;font-size:28px;letter-spacing:-.02em;padding:0;min-height:40px;outline:none}
+.k-field input::placeholder{color:var(--mute);opacity:.45}
+.k-field:focus-within{border-color:var(--acc)}
+.k-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.k-total strong{font:800 40px/1 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-input{flex:1;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--field);padding:0 14px;font-size:16px;width:100%}
+.k-time{height:44px;font-size:16px;border-radius:12px;border:1px solid var(--line);background:var(--field);padding:0 10px;min-width:8.5em}
+/* rows */
+.k-rows{list-style:none;margin:0;padding:0}
+.k-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.k-row:first-child{border-top:0}
+.k-av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px;color:#2a0b18}
+.k-row.off .k-av{filter:grayscale(1) opacity(.55)}
+.k-row .nm{font-weight:600}.k-row.off .nm{color:var(--mute)}
+.k-sub{font-weight:500;font-size:13px;color:var(--mute);margin-left:4px}
+.k-link{font-size:14px;color:var(--acc);font-weight:600;display:inline-flex;gap:6px;align-items:center;min-height:30px;border-radius:8px}
+.k-quiet{font-size:14px;color:var(--mute);display:inline-flex;min-height:30px;align-items:center}
+.k-expand{grid-column:2/-1;display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;padding-top:4px}
+.k-expand label{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+/* controls */
+.k-sw{width:51px;height:31px;border-radius:999px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);position:relative;flex:none}
+.k-sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.k-sw[aria-checked=true]{background:var(--ok);box-shadow:none}
+.k-sw[aria-checked=true] i{transform:translateX(20px)}
+.k-chips{display:flex;gap:6px;flex-wrap:wrap}
+.k-chip{height:36px;padding:0 14px;border-radius:999px;background:var(--card2);font-size:14px;font-weight:600;color:var(--mute)}
+.k-chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.k-btn{height:48px;padding:0 20px;border-radius:14px;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:16px}
+.k-btn:disabled{opacity:.4;cursor:default}
+.k-ghost{height:44px;padding:0 16px;border-radius:12px;background:var(--card2);font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.k-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--card2)}
+.k-step{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);gap:10px}
+.k-step:first-child{border-top:0}
+.k-step .ctl{display:flex;align-items:center;background:var(--card2);border-radius:12px}
+.k-step .ctl button{width:44px;height:40px;font-size:22px;font-weight:600}
+.k-step .ctl span{min-width:3.2em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.k-add{display:grid;gap:10px;padding-top:12px;margin-top:4px;border-top:1px solid var(--line)}
+.k-add .row{display:flex;gap:8px}
+/* states */
+.k-empty{text-align:center;padding:18px 6px 6px}.k-empty .big{font:700 20px/1.25 var(--fd);margin:0 0 4px}.k-empty p{margin:0 0 4px;color:var(--mute)}
+.k-place{border:1.5px dashed var(--line);border-radius:16px;padding:26px 16px;text-align:center;color:var(--mute)}
+.k-info{display:flex;gap:10px;align-items:flex-start;background:var(--card2);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14.5px}
+.k-info.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.k-info svg{flex:none;margin-top:1px}
+/* paper slips */
+.k-slips{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.k-slip{background:var(--paper);color:var(--paper-ink);border-radius:14px 14px 4px 4px;padding:14px 14px 20px;box-shadow:0 10px 30px rgba(0,0,0,.18);
+ -webkit-mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x;mask:radial-gradient(circle 5px at 50% 100%,#0000 98%,#000) bottom/12px 100% repeat-x}
+@media (prefers-color-scheme:light){.k-slip{box-shadow:0 0 0 1px rgba(42,11,24,.08),0 10px 24px rgba(90,22,48,.12)}}
+.k-slip.alt{background:var(--paper2)}
+.k-slip .r{font-size:12px;font-weight:600;color:#9a5a6c}.k-slip .n{font-weight:700;margin-top:2px}
+.k-slip .a{font:800 30px/1.1 var(--fd);letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.k-slip small{display:block;color:#7a4a5a;font-size:13px}
+/* lists + tables */
+.k-list{list-style:none;margin:0;padding:0}.k-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.k-list li:first-child{border-top:0}
+.k-big{font:800 42px/1.05 var(--fd);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.k-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}
+.k-table th,.k-table td{text-align:left;padding:10px 6px;border-bottom:1px solid var(--line)}.k-table th{font-size:13px;color:var(--mute);font-weight:500}.k-table .rt{text-align:right}
+.k-scroll{overflow-x:auto}
+/* action bar + toast */
+.k-main{padding-bottom:130px}
+.k-bar{position:fixed;left:0;right:0;bottom:0;z-index:6;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.k-bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.k-bar .st{font-size:14px;color:var(--mute)}.k-bar .st b{display:block;color:var(--ink);font-size:17px}.k-bar .st b.ok{color:var(--ok)}
+.k-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;align-items:center;gap:12px;background:var(--ink);color:var(--bg);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-width:92vw;font-weight:600;white-space:nowrap}
+.k-toast button{height:36px;padding:0 14px;border-radius:10px;background:var(--bg);color:var(--ink)}
+.k-foot{font-size:13px;color:var(--mute);margin-top:26px}
+@media(prefers-reduced-motion:no-preference){.k-seg .thumb{transition:transform .32s cubic-bezier(.2,.9,.25,1)}.k-sw i{transition:transform .25s cubic-bezier(.2,.9,.25,1)}.k-sw{transition:background .2s}.k-slip{animation:k-rise .35s cubic-bezier(.2,.9,.25,1) both}@keyframes k-rise{from{opacity:0;transform:translateY(8px)}}.k-toast{animation:k-rise .25s ease-out}}
+@media print{.k-bar,.k-toast,.k-seg,.k-back{display:none!important}body{background:#fff;color:#000}}
+
+:root{--acc:#5fd3b5;--acc-ink:#062019;--tint-a:#123a32;--tint-b:#0f2a25;--bg:#0b1513}
+@media (prefers-color-scheme:light){:root{--ink:#12241f;--mute:rgba(18,36,31,.62);--line:rgba(18,36,31,.11);--card2:rgba(18,36,31,.06);--field:rgba(18,36,31,.04);--acc:#0f7a63;--acc-ink:#fff;--tint-a:#cfeee4;--tint-b:#e5f5ef;--bg:#f4faf7}}
+.bp{margin-bottom:16px;max-width:820px}
+.bp h2{display:flex;gap:12px;align-items:center}
+.no{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:var(--acc);color:var(--acc-ink);font-size:16px;flex:none}
+.why{color:var(--mute);margin:0 0 12px}
+.pr{background:var(--field);border:1px solid var(--line);border-radius:16px;padding:14px}
+.pr pre{white-space:pre-wrap;margin:0 0 12px;font:15px/1.55 ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+.lede{font-size:18px;max-width:60ch;color:var(--mute);margin:6px 0 22px}
+</style>
+<body>
+<header class="k-head"><div class="wrap"><div><a class="k-back" href="./"><svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2 2 10l8 8"/></svg>The Consignment Clerk</a><h1 class="k-title">Build it yourself</h1></div></div></header>
+<main class="wrap" style="padding-bottom:60px">
+<p class="lede">Five prompts, in the order we used them in Episode 56. Paste each into your AI assistant (Claude, ChatGPT, Gemini, any of them), check what you get against the checkpoint, and fix the wrong turns the same way we did. Your answers will be worded differently; the numbers should match. Load the sample shop from the finished app to compare.</p>
+
+<article class="k-card bp" id="step-1">
+ <div class="k-ch"><h2><span class="no">1</span>One sentence, then real numbers</h2></div>
+ <p class="why">A one-sentence prompt gets you something that looks finished. Typing in a real month of sales is how you find out what it got wrong.</p>
+ <div class="pr"><pre id="p1">Make me a page to track consignment: consignor, item, price, split, date sold, and what I owe each consignor at the end of the month.</pre><button class="k-btn cp" data-copy="p1">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> A form, a month picker and a list of what you owe each consignor. Type in a real month. In ours, a consignor whose contract says she gets 40% was owed 60%, one who gets 60% was owed 40%, and a September sale refunded in October changed September instead of October. October came to $372.50; the right answer is $306.00.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If the box just says &quot;Split&quot;, nobody knows whose side of the split it is, including the AI. Don&#x27;t fix the numbers by hand. Name it in the next prompt.</span></div>
+</article>
+
+<article class="k-card bp" id="step-2">
+ <div class="k-ch"><h2><span class="no">2</span>Say whose share it is</h2></div>
+ <p class="why">Naming the exact failure gets an exact fix. &quot;The payouts look off&quot; gets a guess.</p>
+ <div class="pr"><pre id="p2">Store each consignor&#x27;s share on the consignor, labeled &quot;Consignor gets __%&quot;, not typed on every item, and show it on every statement. Refuse a split typed as two numbers like 40/60. Keep all money in whole cents and round half a cent up. A refund comes off the month it happens, never a month that&#x27;s already been paid. If refunds beat sales in a month, carry the difference into next month and never show a minus sign.</pre><button class="k-btn cp" data-copy="p2">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> Verity Lamb&#x27;s October: 287.50 sold × 40% = 115.00 owed. Tansy Mireles&#x27;s October: 24.00 sold × 50% = 12.00 − 36.00 refund = 0.00 owed, 24.00 carried into November. September stays exactly as it was paid.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If it still asks for a split on every item, push back: one typo on one tag pays one item wrong. The share belongs to the consignor&#x27;s contract.</span></div>
+</article>
+
+<article class="k-card bp" id="step-3">
+ <div class="k-ch"><h2><span class="no">3</span>Built for payout day</h2></div>
+ <p class="why">On payout day you want the checks to write, the math behind each one, and the items you need to call about, on one screen.</p>
+ <div class="pr"><pre id="p3">Lay it out for payout day: who I owe for last month, biggest check first, with each check&#x27;s math in one line, and the total to pay out on top. Any older month that was never paid stays on the list. Under that, items past their contract date that need a call, and contracts ending this week. Let me mark a statement paid, and flag it if a statement gets paid twice. If a row can&#x27;t be read, set it aside and count it, never guess.</pre><button class="k-btn cp" data-copy="p3">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> October: $306.00 to pay out across four checks, Verity&#x27;s $115.00 first. Tansy shows $24.00 carried into November. One item past contract (Imogen&#x27;s brass mirror) and one contract ending Wednesday (Petra&#x27;s skillet set).</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If an unpaid September disappears once October starts, the app is only looking at one month. Old money you owe never expires.</span></div>
+</article>
+
+<article class="k-card bp" id="step-4">
+ <div class="k-ch"><h2><span class="no">4</span>Ask it to break its own work</h2></div>
+ <p class="why">Before real checks go out, make the AI hunt for its own bugs. One failing test now beats one awkward phone call later.</p>
+ <div class="pr"><pre id="p4">Pull all the money rules into one small engine, separate from the page. Then write tests that try to break it: a split typed as 40/60, a 37.5% share of $19.99, a refund a month after the sale, a month where refunds beat sales and the carry into the next month, a statement paid twice, and February 30th. Run them and show me which ones fail.</pre><button class="k-btn cp" data-copy="p4">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> A separate engine file and a list of tests, all passing. Ours wrote 22; one failed on the first run: the engine worked out the $24.00 carry, then never took it off the next month.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> If a test fails, don&#x27;t let the AI change the test so it passes. Ask it to fix the code.</span></div>
+</article>
+
+<article class="k-card bp" id="step-5">
+ <div class="k-ch"><h2><span class="no">5</span>Put it in your pocket</h2></div>
+ <p class="why">Payout day happens at the counter or at the kitchen table, not always at a desk.</p>
+ <div class="pr"><pre id="p5">Make it installable to my phone&#x27;s home screen with its own icon, make it work with no signal, add a backup to a file and a restore, and an erase button that asks twice.</pre><button class="k-btn cp" data-copy="p5">Copy prompt</button></div>
+ <div class="k-info"><span><b>You should see:</b> An Add to Home Screen option, the app opening with no signal, and the backup, restore and erase buttons.</span></div>
+ <div class="k-info warn"><span><b>Common wrong turn:</b> Installing needs the file to be served from a website (a free GitHub Pages site works), not opened straight from your files.</span></div>
+</article>
+
+
+<div class="k-card bp"><div class="k-ch"><h2>The bugs, left in on purpose</h2></div><p class="why" style="margin:0 0 12px">See the split read backwards and the refund land in the wrong month on your own screen, then the tests that catch the carry.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="k-ghost" href="draft1_FIRST_BUILD_NOT_THE_TOOL.html">The first draft (reads the split backwards)</a><a class="k-ghost" href="test.js">The 22 checks</a><a class="k-ghost" href="engine_v0_first_version.js">The engine that forgot the carry</a></div></div>
+<div class="k-card bp"><div class="k-ch"><h2>The finished app</h2></div><p class="why" style="margin:0 0 12px">Compare your build with ours, or just use it.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="k-btn" style="display:inline-grid;place-items:center;text-decoration:none" href="./">Open the Consignment Clerk</a><a class="k-ghost" href="index.html" download="consignment-clerk.html">Download the file</a></div></div>
+<p class="k-foot">From <a href="https://www.youtube.com/@jonathangatz">Episode 56 on Jonathan Gatz's YouTube channel</a> · <a href="https://jonathangeorgegatz.github.io/tools/">all the free tools</a> · the sample consignment shop and its numbers are made up.</p>
+</main>
+<div class="k-toast" id="k-toast" hidden><span></span><button hidden>Undo</button></div>
+<script>
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const t=document.getElementById(b.dataset.copy).textContent;
+try{await navigator.clipboard.writeText(t);b.textContent="Copied";}catch(err){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Selected, press copy";}
+setTimeout(()=>b.textContent="Copy prompt",1800);});
+</script>
+<script data-goatcounter="https://classagatz.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
